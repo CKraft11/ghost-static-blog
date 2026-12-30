@@ -1,0 +1,44 @@
+---
+import 'katex/dist/katex.min.css';
+import { publicTags, type Post } from '../lib/ghost';
+import { renderContent } from '../lib/content';
+import { optimize } from '../lib/images';
+import Picture from './Picture.astro';
+import { formatDate } from '../lib/format';
+
+interface Props { post: Post; isPage?: boolean; }
+const { post, isPage = false } = Astro.props;
+const html = await renderContent(post.html);
+const feature = await optimize(post.feature_image, { maxWidth: 1600 });
+const tags = publicTags(post);
+---
+<article class="article narrow">
+  <header class="article__header">
+    <h1>{post.title}</h1>
+    {!isPage && (
+      <div class="article__meta">
+        {post.primary_author && <strong><a href={`/author/${post.primary_author.slug}/`}>{post.primary_author.name}</a></strong>}
+        <time datetime={post.published_at}>{formatDate(post.published_at)}</time> · {post.reading_time} min read
+      </div>
+    )}
+    {feature && (
+      <figure class="article__feature">
+        <Picture image={feature} sizes="(min-width: 800px) 760px, calc(100vw - 32px)" alt={post.feature_image_alt || post.title} loading="eager" fetchpriority="high" />
+        {post.feature_image_caption && <figcaption set:html={post.feature_image_caption} />}
+      </figure>
+    )}
+  </header>
+
+  <div class="content" set:html={html} />
+
+  {tags.length > 0 && (
+    <ul class="article__tags">
+      {tags.map((t) => <li><a class="tag-pill" href={`/tag/${t.slug}/`}>{t.name}</a></li>)}
+    </ul>
+  )}
+</article>
+
+<script>
+  import mediumZoom from 'medium-zoom';
+  mediumZoom('.content .kg-image-card img, .content .kg-gallery-image img', { margin: 24, background: 'rgba(255,255,255,.96)' });
+</script>

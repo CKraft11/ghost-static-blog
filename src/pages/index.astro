@@ -1,0 +1,44 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PostCard from '../components/PostCard.astro';
+import ExperienceCarousel from '../components/ExperienceCarousel.astro';
+import { getHomePage, getPosts, getSettings } from '../lib/ghost';
+import { renderContent } from '../lib/content';
+import { optimize } from '../lib/images';
+import Picture from '../components/Picture.astro';
+
+const [home, posts, settings] = await Promise.all([getHomePage(), getPosts(), getSettings()]);
+const heroHtml = await renderContent(home?.html ?? '');
+const heroImg = await optimize(home?.feature_image, { maxWidth: 900 });
+---
+<Layout backdrop="hero" description={home?.meta_description}>
+  <h1 class="visually-hidden">{settings.title}</h1>
+  <div class="container">
+    <section class="hero">
+      {heroImg && (
+        <div class="hero__media glass">
+          <Picture image={heroImg} sizes="(min-width: 1024px) 400px, 90vw" alt={settings.title} loading="eager" fetchpriority="high" />
+        </div>
+      )}
+      <div class="hero__content glass" set:html={heroHtml} />
+    </section>
+
+    <ExperienceCarousel />
+
+    <a class="explore" href="#posts" aria-label="Explore more: jump to posts">
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <path id="circlePath" d="M 50,50 m -37,0 a 37,37 0 1,1 74,0 a 37,37 0 1,1 -74,0" fill="none" />
+        <text style="font-size:12px;letter-spacing:.74px" fill="currentColor">
+          <textPath href="#circlePath" startOffset="4%">EXPLORE MORE • EXPLORE MORE •</textPath>
+        </text>
+      </svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" /><path d="M9 12.75l3 3 3-3M12 8.25v7.5" />
+      </svg>
+    </a>
+
+    <section id="posts" class="post-list" aria-label="Posts">
+      {posts.map((post) => <PostCard post={post} />)}
+    </section>
+  </div>
+</Layout>

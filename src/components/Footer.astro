@@ -1,0 +1,14 @@
+---
+import { getSettings } from '../lib/ghost';
+import { parseGhostUrl } from '../lib/urls';
+import { SITE } from '../site.config';
+
+const settings = await getSettings();
+const links = settings.secondary_navigation.map((i) => ({ ...i, href: parseGhostUrl(i.url)?.path ?? i.url }));
+---
+<footer class="site-footer">
+  {links.length > 0 && (
+    <ul>{links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
+  )}
+  <p>© {new Date().getFullYear()} {SITE.author}</p>
+</footer>

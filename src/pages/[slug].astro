@@ -1,0 +1,49 @@
+---
+// Every Ghost post and page lives at /<slug>/, same as before.
+import type { GetStaticPaths } from 'astro';
+import Layout from '../layouts/Layout.astro';
+import Article from '../components/Article.astro';
+import PostCard from '../components/PostCard.astro';
+import { excerptOf, getPages, getPosts, type Post } from '../lib/ghost';
+
+export const getStaticPaths = (async () => {
+  const [posts, pages] = await Promise.all([getPosts(), getPages()]);
+  return [
+    ...posts.map((post) => ({ params: { slug: post.slug }, props: { post, isPage: false, posts } })),
+    ...pages.map((post) => ({ params: { slug: post.slug }, props: { post, isPage: true, posts } })),
+  ];
+}) satisfies GetStaticPaths;
+
+const { post, isPage, posts } = Astro.props as { post: Post; isPage: boolean; posts: Post[] };
+
+// Related: posts sharing the most tags, newest first.
+const tagSet = new Set(post.tags.map((t) => t.slug));
+const related = isPage
+  ? []
+  : posts
+      .filter((p) => p.id !== post.id)
+      .map((p) => ({ p, score: p.tags.filter((t) => tagSet.has(t.slug)).length }))
+      .filter((x) => x.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 3)
+      .map((x) => x.p);
+---
+<Layout
+  title={post.meta_title || post.title}
+  description={post.meta_description || excerptOf(post)}
+  image={post.og_image || post.feature_image}
+  type={isPage ? 'website' : 'article'}
+  publishedAt={isPage ? undefined : post.published_at}
+>
+  <Fragment slot="head" set:html={post.codeinjection_head ?? ''} />
+  <Article post={post} isPage={isPage} />
+  {related.length > 0 && (
+    <section class="related container">
+      <h2>Related posts</h2>
+      <div class="post-list post-list--compact">
+        {related.map((p) => <PostCard post={p} />)}
+      </div>
+    </section>
+  )}
+  <Fragment set:html={post.codeinjection_foot ?? ''} />
+</Layout>

@@ -1,0 +1,72 @@
+---
+// Work experience cards, edited in Ghost as pages tagged #experience:
+//   title = job title, feature image = logo (alt text = company),
+//   excerpt = description, feature image caption = dates, publish date = order.
+import { excerptOf, getExperience } from '../lib/ghost';
+import { optimize } from '../lib/images';
+import Picture from './Picture.astro';
+
+const jobs = await Promise.all(
+  (await getExperience()).map(async (job) => ({
+    job,
+    logo: await optimize(job.feature_image, { maxWidth: 600 }),
+    dates: (job.feature_image_caption ?? '').replace(/<[^>]+>/g, ''),
+  })),
+);
+---
+{jobs.length > 0 && (
+  <section class="experience" aria-labelledby="experience-title">
+    <h2 id="experience-title" class="experience__title">Work Experience</h2>
+    <div class="carousel" data-carousel>
+      <div class="carousel__track">
+        {jobs.map(({ job, logo, dates }) => (
+          <article class="xp-card glass" data-card>
+            {logo ? <Picture image={logo} sizes="340px" alt={job.feature_image_alt || ''} /> : <span />}
+            <h3 class="xp-card__job">{job.title}</h3>
+            <p class="xp-card__text">{excerptOf(job)}</p>
+            <p class="xp-card__date glass">{dates}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+)}
+
+<script>
+  // Simple auto-advancing carousel: the active card is centered and enlarged.
+  for (const root of document.querySelectorAll<HTMLElement>('[data-carousel]')) {
+    const cards = [...root.querySelectorAll<HTMLElement>('[data-card]')];
+    let active = cards.length - 1; // most recent job first
+    let timer: number | undefined;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const layout = () => {
+      const spacing = Math.min(380, root.clientWidth / 2.6);
+      const n = cards.length;
+      cards.forEach((card, i) => {
+        let offset = i - active;
+        if (offset > n / 2) offset -= n;
+        if (offset < -n / 2) offset += n;
+        const dist = Math.abs(offset);
+        const scale = offset === 0 ? 1.18 : 0.92;
+        card.style.transform = `translateX(${offset * spacing}px) scale(${scale})`;
+        const narrow = root.clientWidth < 640; // phones: only the active card
+        card.style.opacity = offset === 0 ? '1' : dist > 1 || narrow ? '0' : '0.55';
+        card.style.filter = offset === 0 ? 'none' : 'blur(1px)';
+        card.style.zIndex = String(10 - dist);
+        card.classList.toggle('is-active', offset === 0);
+        card.setAttribute('aria-hidden', String(offset !== 0));
+      });
+    };
+    const go = (i: number) => { active = (i + cards.length) % cards.length; layout(); };
+    const start = () => { if (!reduce) timer = window.setInterval(() => go(active + 1), 3500); };
+    const stop = () => window.clearInterval(timer);
+
+    cards.forEach((card, i) => card.addEventListener('click', () => { stop(); go(i); start(); }));
+    root.addEventListener('mouseenter', stop);
+    root.addEventListener('mouseleave', start);
+    addEventListener('resize', layout);
+    layout();
+    start();
+  }
+</script>
