@@ -1,0 +1,66 @@
+---
+// The project index: one row per post, with a topic matrix.
+import type { Entry } from '../lib/facts';
+import { getTopics, isoDate, num, sum } from '../lib/facts';
+import { excerptOf } from '../lib/ghost';
+import { optimize } from '../lib/images';
+import Picture from './Picture.astro';
+
+interface Props { entries: Entry[]; topic?: string; totals?: boolean }
+const { entries, topic, totals = false } = Astro.props;
+const topics = await getTopics();
+const rows = await Promise.all(
+  entries.map(async (e) => ({ ...e, img: await optimize(e.post.feature_image, { maxWidth: 1400 }) })),
+);
+---
+<table class="index">
+  <thead>
+    <tr>
+      <th scope="col" class="index__no">No.</th>
+      <th scope="col" class="index__img"><span class="sr">Image</span></th>
+      <th scope="col">Project</th>
+      {topics.map(({ tag }) => (
+        <th scope="col" class:list={['index__topic', { on: tag.slug === topic }]}><a href={`/tag/${tag.slug}/`}>{tag.name}</a></th>
+      ))}
+      <th scope="col" class="index__date">Published</th>
+      <th scope="col" class="n">Words</th>
+      <th scope="col" class="n">Figures</th>
+      <th scope="col" class="n">Minutes</th>
+    </tr>
+  </thead>
+  <tbody>
+    {rows.map(({ post, no, href, tags, words, figures, img }, i) => (
+      <tr>
+        <td class="index__no">{no}</td>
+        <td class="index__img">{img && <Picture image={img} sizes="84px" alt="" loading={i < 4 ? 'eager' : 'lazy'} />}</td>
+        <td class="index__main">
+          <a class="index__title" href={href}>{post.title}</a>
+          <p>{excerptOf(post)}</p>
+          <p class="index__small"><span class="index__dup">{isoDate(post.published_at)}, {post.reading_time} min, </span>{tags.map((t) => t.name).join(', ')}</p>
+        </td>
+        {topics.map(({ tag }) => {
+          const on = tags.some((t) => t.slug === tag.slug);
+          return <td class="index__topic">{on && <i class="mark"><span class="sr">{tag.name}</span></i>}</td>;
+        })}
+        <td class="index__date">{isoDate(post.published_at)}</td>
+        <td class="n">{num(words)}</td>
+        <td class="n">{figures}</td>
+        <td class="n">{post.reading_time}</td>
+      </tr>
+    ))}
+  </tbody>
+  {totals && (
+    <tfoot>
+      <tr>
+        <td class="index__no">{entries.length}</td>
+        <td class="index__img"></td>
+        <td>Total</td>
+        {topics.map(({ count }) => <td class="index__topic">{count}</td>)}
+        <td class="index__date"></td>
+        <td class="n">{num(sum(entries, (e) => e.words))}</td>
+        <td class="n">{sum(entries, (e) => e.figures)}</td>
+        <td class="n">{sum(entries, (e) => e.post.reading_time)}</td>
+      </tr>
+    </tfoot>
+  )}
+</table>

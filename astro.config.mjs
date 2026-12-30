@@ -23,6 +23,6 @@ export default defineConfig({
     },
   },
   build: {
-    inlineStylesheets: 'auto',
+    inlineStylesheets: 'always' // the CSS is small; inlining saves a round trip,
   },
 });

@@ -1,0 +1,95 @@
+// Numbers shown around the site. All of them are computed from Ghost content at build time.
+import { execSync } from 'node:child_process';
+import { parse } from 'node-html-parser';
+import { getExperience, getPosts, getTags, publicTags, type Post, type Tag } from './ghost';
+
+export interface Entry {
+  post: Post;
+  /** Project number: 1 is the oldest post. */
+  no: string;
+  href: string;
+  tags: Tag[];
+  words: number;
+  figures: number;
+}
+
+export interface Heading { id: string; text: string; depth: 2 | 3 }
+
+const cache = new Map<string, Entry>();
+
+function measure(post: Post, no: string): Entry {
+  const root = parse(post.html ?? '');
+  const figures = root.querySelectorAll('img').filter((i) => !i.closest('.kg-bookmark-card')).length;
+  root.querySelectorAll('script, style, pre, .kg-bookmark-card, .kg-file-card').forEach((n) => n.remove());
+  const words = root.structuredText.split(/\s+/).filter(Boolean).length;
+  return { post, no, href: `/${post.slug}/`, tags: publicTags(post), words, figures };
+}
+
+/** Every post, newest first, numbered in publishing order. */
+export async function getEntries(): Promise<Entry[]> {
+  const posts = await getPosts();
+  return posts.map((post, i) => {
+    if (!cache.has(post.id)) cache.set(post.id, measure(post, String(posts.length - i).padStart(2, '0')));
+    return cache.get(post.id)!;
+  });
+}
+
+/** Topics, most used first. */
+export async function getTopics() {
+  const [tags, entries] = await Promise.all([getTags(), getEntries()]);
+  return tags
+    .map((tag) => {
+      const own = entries.filter((e) => e.tags.some((t) => t.slug === tag.slug));
+      return { tag, count: own.length, words: sum(own, (e) => e.words) };
+    })
+    .filter((t) => t.count > 0)
+    .sort((a, b) => b.count - a.count || a.tag.name.localeCompare(b.tag.name));
+}
+
+export const sum = <T>(items: T[], of: (item: T) => number) => items.reduce((n, item) => n + of(item), 0);
+export const num = (n: number) => n.toLocaleString('en-US');
+
+/** Section headings of rendered HTML, for the contents list. */
+export function outline(html: string): Heading[] {
+  return parse(html)
+    .querySelectorAll('h2[id], h3[id]')
+    .map((h) => ({ id: h.id, text: h.structuredText.trim(), depth: h.tagName === 'H2' ? 2 as const : 3 as const }))
+    .filter((h) => h.text);
+}
+
+const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+
+/** Jobs, newest first, with "MAY 2022 — AUG 2022" (the image caption in Ghost) parsed into months. */
+export async function getJobs() {
+  const now = new Date();
+  return (await getExperience()).reverse().map((job) => {
+    const dates = (job.feature_image_caption ?? '').replace(/<[^>]+>/g, '').trim();
+    const months = [...dates.toUpperCase().matchAll(/([A-Z]{3})[A-Z]*\s+(\d{4})/g)].map(
+      (m) => Number(m[2]) + MONTHS.indexOf(m[1]) / 12,
+    );
+    const start = months[0];
+    // One date means the job is ongoing.
+    const end = months[1] !== undefined ? months[1] + 1 / 12 : now.getFullYear() + (now.getMonth() + 1) / 12;
+    return { job, company: job.feature_image_alt || job.title, dates, start, end, ongoing: months.length === 1 };
+  });
+}
+
+/** An ISO date as a fractional year, for placing things on the timeline. */
+export function yearFraction(iso: string): number {
+  const d = new Date(iso);
+  const start = Date.UTC(d.getUTCFullYear(), 0, 1);
+  return d.getUTCFullYear() + (d.getTime() - start) / (Date.UTC(d.getUTCFullYear() + 1, 0, 1) - start);
+}
+
+export const isoDate = (iso: string | Date) =>
+  new Date(iso).toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
+
+function commit(): string {
+  if (process.env.CF_PAGES_COMMIT_SHA) return process.env.CF_PAGES_COMMIT_SHA.slice(0, 7);
+  try {
+    return execSync('git rev-parse --short HEAD', { encoding: 'utf8' }).trim();
+  } catch {
+    return 'unknown';
+  }
+}
+export const build = { commit: commit(), date: isoDate(new Date()) };

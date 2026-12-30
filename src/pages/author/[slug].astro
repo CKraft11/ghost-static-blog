@@ -1,25 +1,21 @@
 ---
 import type { GetStaticPaths } from 'astro';
 import Layout from '../../layouts/Layout.astro';
-import PostCard from '../../components/PostCard.astro';
-import { getAuthors, getPosts, type Author, type Post } from '../../lib/ghost';
+import IndexTable from '../../components/IndexTable.astro';
+import { getEntries, type Entry } from '../../lib/facts';
+import { getAuthors, type Author } from '../../lib/ghost';
 
 export const getStaticPaths = (async () => {
-  const [authors, posts] = await Promise.all([getAuthors(), getPosts()]);
+  const [authors, entries] = await Promise.all([getAuthors(), getEntries()]);
   return authors.map((author) => ({
     params: { slug: author.slug },
-    props: { author, posts: posts.filter((p) => p.authors.some((a) => a.id === author.id)) },
+    props: { author, entries: entries.filter((e) => e.post.authors.some((a) => a.id === author.id)) },
   }));
 }) satisfies GetStaticPaths;
 
-const { author, posts } = Astro.props as { author: Author; posts: Post[] };
+const { author, entries } = Astro.props as { author: Author; entries: Entry[] };
 ---
 <Layout title={author.name} description={author.bio}>
-  <div class="container">
-    <header class="list-header">
-      <h1>{author.name}</h1>
-      {author.bio && <p>{author.bio}</p>}
-    </header>
-    <div class="post-list">{posts.map((post) => <PostCard post={post} />)}</div>
-  </div>
+  <header class="title"><h1>{author.name}</h1>{author.bio && <p>{author.bio}</p>}</header>
+  <IndexTable entries={entries} />
 </Layout>

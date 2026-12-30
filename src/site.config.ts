@@ -11,7 +11,7 @@ export const SITE = {
     { label: 'GitHub', href: 'https://github.com/CKraft11', icon: 'github' },
     { label: 'Twitter', href: 'https://twitter.com/CKraft_11', icon: 'twitter' },
   ],
-  postsPerPage: 10,
+  postsPerPage: 100,
 } as const;
 
 // GitHub discussion (CKraft11/ghost-blog) holding each post's comments, by post slug.

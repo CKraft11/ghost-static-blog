@@ -83,7 +83,9 @@ async function processImages(root: HTMLElement) {
         const sources = opt.sources
           .map((s) => `<source type="${s.type}" srcset="${s.srcset}" sizes="${sizes}">`)
           .join('');
-        img.replaceWith(parse(`<picture>${sources}${img.toString()}</picture>`));
+        const picture = `<picture>${sources}${img.toString()}</picture>`;
+        // Clicking a figure opens the full-size file (no lightbox script needed).
+        img.replaceWith(parse(img.closest('a') ? picture : `<a class="full" href="${opt.src}">${picture}</a>`));
       }
     }),
   );

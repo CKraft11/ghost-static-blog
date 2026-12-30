@@ -3,7 +3,6 @@
 import type { GetStaticPaths } from 'astro';
 import Layout from '../layouts/Layout.astro';
 import Article from '../components/Article.astro';
-import PostCard from '../components/PostCard.astro';
 import { excerptOf, getPages, getPosts, type Post } from '../lib/ghost';
 
 export const getStaticPaths = (async () => {
@@ -33,18 +32,9 @@ const related = isPage
   description={post.meta_description || excerptOf(post)}
   image={post.og_image || post.feature_image}
   type={isPage ? 'website' : 'article'}
-  backdrop={isPage ? 'gradient' : 'plain'}
   publishedAt={isPage ? undefined : post.published_at}
 >
   <Fragment slot="head" set:html={post.codeinjection_head ?? ''} />
-  <Article post={post} isPage={isPage} />
-  {related.length > 0 && (
-    <section class="related container">
-      <h2>Related posts</h2>
-      <div class="post-list post-list--compact">
-        {related.map((p) => <PostCard post={p} />)}
-      </div>
-    </section>
-  )}
+  <Article post={post} isPage={isPage} related={related} />
   <Fragment set:html={post.codeinjection_foot ?? ''} />
 </Layout>

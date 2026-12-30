@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
-import fontUrl from '../assets/fonts/OverusedGrotesk-VF.woff2?url';
+import sansUrl from '../assets/fonts/OverusedGrotesk-latin.woff2?url';
+import monoUrl from '../assets/fonts/CommitMono-latin.woff2?url';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { getSettings } from '../lib/ghost';
@@ -12,14 +13,12 @@ interface Props {
   description?: string | null;
   image?: string | null;
   type?: 'website' | 'article';
-  /** 'gradient' = purple fade with dots, 'plain' = dots only (articles) */
-  backdrop?: 'gradient' | 'plain';
   publishedAt?: string;
   bodyClass?: string;
 }
 
 const settings = await getSettings();
-const { title, description, image, type = 'website', backdrop = 'gradient', publishedAt, bodyClass } = Astro.props;
+const { title, description, image, type = 'website', publishedAt, bodyClass } = Astro.props;
 
 const pageTitle = title ? `${title} | ${settings.title}` : settings.meta_title || settings.title;
 const desc = description || settings.meta_description || settings.description;
@@ -38,7 +37,8 @@ const accent = settings.accent_color || '#72c7ff';
     <meta name="description" content={desc} />
     <link rel="canonical" href={canonical} />
     {icon && <link rel="icon" href={icon.src} type="image/png" />}
-    <link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={monoUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={sansUrl} as="font" type="font/woff2" crossorigin />
     <link rel="alternate" type="application/rss+xml" title={settings.title} href="/rss.xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
 
@@ -67,18 +67,16 @@ const accent = settings.accent_color || '#72c7ff';
         </script>
       </>
     )}
+    {/* The browser fetches a page as soon as a link is hovered, so clicks feel instant. No script involved. */}
+    <script is:inline type="speculationrules" set:html={JSON.stringify({
+      prefetch: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: '/content/*' } }, { not: { href_matches: '/_astro/*' } }] }, eagerness: 'moderate' }],
+    })}></script>
     <slot name="head" />
   </head>
   <body class={bodyClass}>
-    <div class="page">
-      <div class={`backdrop backdrop--${backdrop}`} aria-hidden="true"></div>
-      {backdrop === 'gradient' && <div class="glow" aria-hidden="true"></div>}
-      <Header />
-      <main id="main"><slot /></main>
-      <Footer />
-    </div>
-    <script>
-      import '../scripts/animations';
-    </script>
+    <a class="skip" href="#main">Skip to content</a>
+    <Header />
+    <main id="main"><slot /></main>
+    <Footer />
   </body>
 </html>

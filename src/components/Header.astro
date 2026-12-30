@@ -1,47 +1,22 @@
 ---
-import Icon from './Icon.astro';
 import { getSettings } from '../lib/ghost';
-import { optimize } from '../lib/images';
 import { parseGhostUrl } from '../lib/urls';
 import { SITE } from '../site.config';
 
 const settings = await getSettings();
-const logo = await optimize(settings.logo, { maxWidth: 160, format: 'png', modern: false });
 const current = Astro.url.pathname;
-
 const nav = settings.navigation.map((item) => {
   const href = parseGhostUrl(item.url)?.path ?? item.url;
-  const active = href === '/' ? current === '/' : current.startsWith(href);
-  return { ...item, href, active };
+  return { label: item.label, href, active: href === '/' ? current === '/' : current.startsWith(href) };
 });
 ---
-<header class="site-header">
-  <div class="container">
-    <div class="site-header__bar glass raise">
-      <a class="site-header__logo" href="/" aria-label={settings.title}>
-        {logo ? <img src={logo.src} alt={settings.title} height="30" /> : <strong>{settings.title}</strong>}
-      </a>
-      <button class="nav-toggle" type="button" aria-label="Menu" aria-expanded="false" data-nav-toggle><span></span></button>
-      <nav class="site-nav" aria-label="Main">
-        <ul>
-          {nav.map((item) => (
-            <li><a class="site-nav__link" href={item.href} aria-current={item.active ? 'page' : undefined}>{item.label}</a></li>
-          ))}
-        </ul>
-        <ul class="site-nav__social">
-          {SITE.social.map((s) => (
-            <li><a href={s.href} target="_blank" rel="noopener" title={s.label}><Icon name={s.icon} /><span class="visually-hidden">{s.label}</span></a></li>
-          ))}
-        </ul>
-      </nav>
-    </div>
-  </div>
+<header class="bar">
+  <a class="bar__name" href="/">{settings.title}</a>
+  <nav aria-label="Main">
+    {nav.map((n) => <a href={n.href} aria-current={n.active ? 'page' : undefined}>{n.label}</a>)}
+  </nav>
+  <nav class="bar__out" aria-label="Elsewhere">
+    {SITE.social.map((s) => <a href={s.href} rel="noopener">{s.label}</a>)}
+    <a href="/rss.xml">RSS</a>
+  </nav>
 </header>
-
-<script>
-  const toggle = document.querySelector<HTMLButtonElement>('[data-nav-toggle]');
-  toggle?.addEventListener('click', () => {
-    const open = document.body.classList.toggle('nav-open');
-    toggle.setAttribute('aria-expanded', String(open));
-  });
-</script>

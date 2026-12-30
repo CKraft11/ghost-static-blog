@@ -1,10 +1,9 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import IndexTable from '../components/IndexTable.astro';
+import { getEntries } from '../lib/facts';
 ---
 <Layout title="Page not found">
-  <div class="narrow" style="text-align:center;padding:96px 16px">
-    <h1 style="font-size:56px">404</h1>
-    <p style="margin:16px 0 32px">That page doesn't exist (anymore).</p>
-    <a class="btn" href="/posts/">See all posts →</a>
-  </div>
+  <header class="title"><h1>Page not found</h1><p>Nothing is published at this address. These are all the projects.</p></header>
+  <IndexTable entries={await getEntries()} />
 </Layout>

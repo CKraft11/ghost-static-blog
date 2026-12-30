@@ -1,0 +1,39 @@
+---
+// Jobs as bars and projects as numbered ticks on one time axis.
+import { getEntries, getJobs, yearFraction } from '../lib/facts';
+
+const [entries, allJobs] = await Promise.all([getEntries(), getJobs()]);
+const jobs = allJobs.filter((j) => Number.isFinite(j.start) && Number.isFinite(j.end)).reverse();
+const dated = entries.map((e) => ({ ...e, at: yearFraction(e.post.published_at) }));
+const first = Math.floor(Math.min(...dated.map((d) => d.at), ...jobs.map((j) => j.start)));
+const last = Math.ceil(Math.max(...dated.map((d) => d.at), ...jobs.map((j) => j.end)));
+const pct = (y: number) => `${(((y - first) / (last - first)) * 100).toFixed(2)}%`;
+const LATE = first + (last - first) * 0.7; // labels past this point go to the left of their bar
+
+// Projects published close together go on separate lines so their numbers don't collide.
+const MIN_GAP = (last - first) * 0.035;
+const lanes: (typeof dated)[] = [];
+for (const d of [...dated].reverse()) {
+  const lane = lanes.find((l) => d.at - l.at(-1)!.at >= MIN_GAP);
+  if (lane) lane.push(d);
+  else lanes.push([d]);
+}
+const years = Array.from({ length: last - first }, (_, i) => first + i);
+---
+<div class="time" tabindex="0" role="region" aria-label="Timeline of work and projects">
+  <div class="time__plot" style={`--years:${years.length}`}>
+    <div class="time__row time__years">{years.map((y) => <span>{y}</span>)}</div>
+    {jobs.map((j) => (
+      <div class="time__row">
+        <span class:list={['time__job', { late: j.start > LATE }]} style={`left:${pct(j.start)};width:calc(${pct(j.end)} - ${pct(j.start)})`} title={j.dates}>
+          <span><b>{j.company}</b> {j.job.title}</span>
+        </span>
+      </div>
+    ))}
+    {lanes.map((lane, i) => (
+      <div class:list={['time__row time__posts', { first: i === 0 }]}>
+        {lane.map((d) => <a href={d.href} style={`left:${pct(d.at)}`} title={d.post.title}>{d.no}<span class="sr"> {d.post.title}</span></a>)}
+      </div>
+    ))}
+  </div>
+</div>
