@@ -50,6 +50,7 @@ body {
 img, svg, video, iframe { max-width: 100%; }
 img { height: auto; }
 picture { display: contents; }
+picture > source { display: none; } /* otherwise each <source> becomes a grid/flex item */
 h1, h2, h3, h4, h5, h6 { margin: 0; font-weight: 700; letter-spacing: -0.01em; line-height: 1.15; }
 p { margin: 0; }
 a { color: inherit; }
@@ -184,7 +185,7 @@ button, input, textarea { font: inherit; color: inherit; }
 /* ---- Home: experience carousel ----------------------------------------- */
 .experience { margin-top: 24px; }
 .experience__title { text-align: center; font-size: 40px; margin-bottom: 36px; }
-.carousel { position: relative; height: 420px; overflow: hidden; }
+.carousel { position: relative; height: 460px; overflow: hidden; }
 .carousel__track { position: absolute; inset: 0; }
 .xp-card {
   position: absolute; top: 40px; left: 50%;
