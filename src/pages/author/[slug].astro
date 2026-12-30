@@ -1,0 +1,25 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Layout from '../../layouts/Layout.astro';
+import PostCard from '../../components/PostCard.astro';
+import { getAuthors, getPosts, type Author, type Post } from '../../lib/ghost';
+
+export const getStaticPaths = (async () => {
+  const [authors, posts] = await Promise.all([getAuthors(), getPosts()]);
+  return authors.map((author) => ({
+    params: { slug: author.slug },
+    props: { author, posts: posts.filter((p) => p.authors.some((a) => a.id === author.id)) },
+  }));
+}) satisfies GetStaticPaths;
+
+const { author, posts } = Astro.props as { author: Author; posts: Post[] };
+---
+<Layout title={author.name} description={author.bio}>
+  <div class="container">
+    <header class="list-header">
+      <h1>{author.name}</h1>
+      {author.bio && <p>{author.bio}</p>}
+    </header>
+    <div class="post-list">{posts.map((post) => <PostCard post={post} />)}</div>
+  </div>
+</Layout>

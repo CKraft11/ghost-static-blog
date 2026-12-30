@@ -1,7 +1,4 @@
 User-agent: *
-Sitemap: http://helium:2368/sitemap.xml
-Disallow: /ghost/
-Disallow: /email/
-Disallow: /members/api/comments/counts/
-Disallow: /r/
-Disallow: /webmentions/receive/
+Allow: /
+
+Sitemap: https://cadenkraft.com/sitemap-index.xml

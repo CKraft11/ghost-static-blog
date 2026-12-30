@@ -1,0 +1,22 @@
+---
+import type { GetStaticPaths, Page } from 'astro';
+import Layout from '../../layouts/Layout.astro';
+import PostCard from '../../components/PostCard.astro';
+import Pagination from '../../components/Pagination.astro';
+import { getPosts, type Post } from '../../lib/ghost';
+import { SITE } from '../../site.config';
+
+export const getStaticPaths = (async ({ paginate }) =>
+  paginate(await getPosts(), { pageSize: SITE.postsPerPage })) satisfies GetStaticPaths;
+
+const { page } = Astro.props as { page: Page<Post> };
+---
+<Layout title="Posts">
+  <div class="container">
+    <header class="list-header"><h1>Posts</h1></header>
+    <div class="post-list">
+      {page.data.map((post, i) => <PostCard post={post} eager={i === 0 && page.currentPage === 1} />)}
+    </div>
+    <Pagination page={page} />
+  </div>
+</Layout>

@@ -1,0 +1,28 @@
+---
+// <picture> with JPEG XL, AVIF and WebP; the browser picks the best format it supports.
+import type { OptimizedImage } from '../lib/images';
+
+interface Props {
+  image: OptimizedImage;
+  alt: string;
+  sizes?: string;
+  class?: string;
+  loading?: 'lazy' | 'eager';
+  fetchpriority?: 'high' | 'low' | 'auto';
+}
+const { image, alt, sizes, class: className, loading = 'lazy', fetchpriority } = Astro.props;
+---
+<picture class={className}>
+  {image.sources.map((s) => <source type={s.type} srcset={s.srcset} sizes={sizes} />)}
+  <img
+    src={image.src}
+    srcset={image.srcset}
+    sizes={image.srcset ? sizes : undefined}
+    width={image.width}
+    height={image.height}
+    alt={alt}
+    loading={loading}
+    fetchpriority={fetchpriority}
+    decoding="async"
+  />
+</picture>

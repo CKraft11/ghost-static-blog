@@ -1,0 +1,82 @@
+# cadenkraft.com
+
+Static portfolio site built with [Astro](https://astro.build). Content comes from Ghost,
+which works purely as the writing app; the site is hosted on Cloudflare Pages.
+
+```
+Ghost admin ──publish──▶ "Site changed" webhook ──▶ Cloudflare Pages deploy hook
+                                                      │  npm run build
+                                                      │  (reads the Ghost Content API,
+                                                      │   downloads + optimizes images)
+                                                      ▼
+                                                cadenkraft.com
+```
+
+## Writing (no code needed)
+
+Everything is edited in Ghost admin at https://ghost.cadenkraft.com/ghost/ (tailnet only).
+Publishing or updating anything triggers a rebuild; the live site updates in a few minutes.
+
+| What                     | Where in Ghost                                                                 |
+| ------------------------ | ------------------------------------------------------------------------------ |
+| Posts                    | Posts                                                                          |
+| About / Resume / etc.    | Pages (each page is served at `/<slug>/`)                                      |
+| Home page hero           | Page with slug `home`: title/text and feature image                            |
+| Work experience cards    | Pages tagged `#experience`: title = job, feature image = logo (alt = company), excerpt = description, image caption = dates, publish date = order |
+| Navigation, footer links | Settings → Navigation                                                           |
+| Site title, description, logo, icon, accent color | Settings → General / Design                           |
+
+Social links and the Google Analytics ID live in `src/site.config.ts`.
+
+Ghost features the site supports: images (incl. wide/full width), galleries, bookmarks,
+YouTube and other embeds, file downloads, callouts, code blocks (highlighted at build),
+`$$…$$` math (rendered with KaTeX at build) and HTML cards (e.g. the giscus comments and
+the Formspree contact form).
+
+## Developing and trying redesigns
+
+Needs Node 24 (`.node-version`) and access to Ghost (on the tailnet).
+
+```bash
+cp .env.example .env     # then paste the Content API key from
+                         # Ghost → Settings → Integrations → "Astro site"
+npm install
+npm run dev              # http://localhost:4321, live-reloads on code changes
+```
+
+`npm run dev` reads live content from Ghost, so drafts you publish show up after a
+refresh. For a redesign, work on a branch: every pushed branch gets its own Cloudflare
+Pages preview URL (`<branch>.<project>.pages.dev`) without touching the live site.
+
+`npm run build && npm run preview` gives the exact production output, including JPEG XL.
+
+### Where things are
+
+```
+src/
+  site.config.ts          social links, analytics, posts per page
+  styles/global.css       all styling (design tokens at the top)
+  layouts/Layout.astro    <head>, header, footer, background
+  components/             Header, Footer, PostCard, Article, ExperienceCarousel, Picture
+  pages/                  routes: /, /posts/, /<slug>/, /tag/<slug>/, /author/<slug>/, /rss.xml
+  lib/ghost.ts            Ghost Content API client
+  lib/content.ts          turns Ghost HTML into site HTML (images, links, code, math)
+  lib/images.ts           build-time image optimization
+integrations/jxl.mjs      JPEG XL encoding after the build
+public/content/renders/   interactive KeyShot 360° renders embedded in posts
+```
+
+### Images
+
+Every image from Ghost is downloaded at build time and served from the site itself in three
+formats via `<picture>`: JPEG XL, AVIF and WebP, at several widths. Browsers pick the best
+one they support. GIFs, SVGs, PDFs and other files are copied as-is.
+Optimized images are cached in `node_modules/.astro/`, so rebuilds only process new images.
+Set `DISABLE_JXL=1` to skip JPEG XL for a quicker local production build.
+
+## Cloudflare Pages settings
+
+- Build command: `npm run build`, output directory: `dist`
+- Environment variables: `GHOST_URL` (the tunnel hostname that exposes the Content API),
+  `GHOST_CONTENT_KEY`
+- Node version comes from `.node-version`

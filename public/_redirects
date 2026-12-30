@@ -1,0 +1,5 @@
+# Cloudflare Pages redirects (old Ghost URLs)
+/rss/            /rss.xml              301
+/sitemap.xml      /sitemap-index.xml    301
+/archive/         /posts/               301
+/posts/1/         /posts/               301

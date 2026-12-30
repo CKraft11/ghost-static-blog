@@ -1,0 +1,188 @@
+// Turns the HTML Ghost stores for a post into HTML for the static site:
+//   - images are optimized at build time (WebP + srcset)
+//   - Ghost files/media are copied into the build (see src/pages/content/[...path].ts)
+//   - links to Ghost become site-relative
+//   - $$...$$ math is rendered with KaTeX, code blocks are highlighted with Shiki
+import { parse, HTMLElement } from 'node-html-parser';
+import katex from 'katex';
+import { codeToHtml, bundledLanguages } from 'shiki';
+import { optimize } from './images';
+import { cleanOutboundLink, isOptimizable, originalImagePath, parseGhostUrl } from './urls';
+import type { Post, Settings } from './ghost';
+
+const URL_ATTRS = ['href', 'src', 'poster', 'data-src'];
+
+const CONTENT_SIZES = '(min-width: 800px) 760px, calc(100vw - 32px)';
+const WIDE_SIZES = '(min-width: 1080px) 1040px, calc(100vw - 32px)';
+const FULL_SIZES = '100vw';
+
+/** Paths under /content/ that must be copied from Ghost (everything not turned into an optimized image). */
+export function collectMirrorPaths(html: string | null): string[] {
+  if (!html) return [];
+  const out: string[] = [];
+  for (const el of parse(html).querySelectorAll('*')) {
+    for (const attr of URL_ATTRS) {
+      const ref = parseGhostUrl(el.getAttribute(attr));
+      if (ref?.kind !== 'asset') continue;
+      const isImgSrc = el.tagName === 'IMG' && attr === 'src';
+      const path = isImgSrc ? originalImagePath(ref.path) : ref.path;
+      if (isImgSrc && isOptimizable(path)) continue;
+      out.push(path);
+    }
+  }
+  return out;
+}
+
+export function mirrorPathsForImage(url: string | null | undefined): string[] {
+  const ref = parseGhostUrl(url);
+  if (ref?.kind !== 'asset') return [];
+  const path = originalImagePath(ref.path);
+  return isOptimizable(path) ? [] : [path];
+}
+
+function sizesFor(img: HTMLElement): string {
+  const card = img.closest('.kg-card');
+  if (card?.classList.contains('kg-width-full')) return FULL_SIZES;
+  if (card?.classList.contains('kg-width-wide')) return WIDE_SIZES;
+  if (card?.classList.contains('kg-gallery-card')) {
+    const n = img.closest('.kg-gallery-row')?.querySelectorAll('img').length ?? 1;
+    return `(min-width: 1080px) ${Math.round(1040 / n)}px, ${Math.round(100 / n)}vw`;
+  }
+  return CONTENT_SIZES;
+}
+
+async function processImages(root: HTMLElement) {
+  await Promise.all(
+    root.querySelectorAll('img').map(async (img) => {
+      const src = img.getAttribute('src');
+      const ref = parseGhostUrl(src);
+      if (ref?.kind !== 'asset') return;
+      const width = Number(img.getAttribute('width')) || undefined;
+      const height = Number(img.getAttribute('height')) || undefined;
+      const isIcon = img.classList.contains('kg-bookmark-icon');
+      const opt = await optimize(src, { width, height, maxWidth: isIcon ? 64 : 2400, modern: !isIcon });
+      if (!opt) return;
+      const sizes = sizesFor(img);
+      img.setAttribute('src', opt.src);
+      if (opt.srcset) {
+        img.setAttribute('srcset', opt.srcset);
+        img.setAttribute('sizes', sizes);
+      } else {
+        img.removeAttribute('srcset');
+        img.removeAttribute('sizes');
+      }
+      if (opt.width && opt.height) {
+        img.setAttribute('width', String(opt.width));
+        img.setAttribute('height', String(opt.height));
+      }
+      img.setAttribute('loading', 'lazy');
+      img.setAttribute('decoding', 'async');
+      if (opt.sources.length) {
+        // <picture>: JPEG XL, then AVIF, then the WebP <img> above.
+        const sources = opt.sources
+          .map((s) => `<source type="${s.type}" srcset="${s.srcset}" sizes="${sizes}">`)
+          .join('');
+        img.replaceWith(parse(`<picture>${sources}${img.toString()}</picture>`));
+      }
+    }),
+  );
+}
+
+function rewriteLinks(root: HTMLElement) {
+  for (const el of root.querySelectorAll('*')) {
+    for (const attr of URL_ATTRS) {
+      if (el.tagName === 'IMG' && attr === 'src') continue; // handled by processImages
+      const value = el.getAttribute(attr);
+      if (!value) continue;
+      const ref = parseGhostUrl(value);
+      if (ref) el.setAttribute(attr, ref.kind === 'link' ? stripRef(ref.path) : ref.path);
+      else if (attr === 'href') el.setAttribute(attr, cleanOutboundLink(value));
+    }
+    if (el.tagName === 'SOURCE' || el.tagName === 'IMG') {
+      // Ghost's own resized variants are not copied; processImages sets a fresh srcset.
+      const srcset = el.getAttribute('srcset');
+      if (srcset && /\/content\/images\//.test(srcset) && el.tagName === 'SOURCE') el.removeAttribute('srcset');
+    }
+  }
+}
+
+/** Ghost tags links with ?ref=<its own host>; drop that on links within the site. */
+function stripRef(path: string): string {
+  const u = new URL(path, 'https://x.invalid');
+  u.searchParams.delete('ref');
+  return u.pathname + u.search + u.hash;
+}
+
+const LANG_ALIASES: Record<string, string> = { yml: 'yaml', docker: 'dockerfile', sh: 'bash', shell: 'bash' };
+
+async function highlightCode(root: HTMLElement) {
+  await Promise.all(
+    root.querySelectorAll('pre > code').map(async (code) => {
+      const cls = code.getAttribute('class') ?? '';
+      const raw = (cls.match(/language-([\w-]+)/)?.[1] ?? 'text').toLowerCase();
+      const lang = LANG_ALIASES[raw] ?? raw;
+      const known = lang in bundledLanguages;
+      const html = await codeToHtml(code.textContent, { lang: known ? lang : 'text', theme: 'one-light' });
+      code.parentNode.replaceWith(parse(html));
+    }),
+  );
+}
+
+function decodeEntities(s: string) {
+  return s
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&#x27;/g, "'")
+    .replace(/&amp;/g, '&');
+}
+
+/** Render $$...$$ (display) and \(...\) (inline) math, skipping <pre>, <code> and <script>. */
+export function renderMath(html: string): string {
+  return html
+    .split(/(<pre[\s\S]*?<\/pre>|<code[\s\S]*?<\/code>|<script[\s\S]*?<\/script>)/i)
+    .map((part, i) => {
+      if (i % 2 === 1) return part;
+      return part
+        .replace(/\$\$([\s\S]+?)\$\$/g, (_, tex) =>
+          katex.renderToString(decodeEntities(tex), { displayMode: true, throwOnError: false }),
+        )
+        .replace(/\\\(([\s\S]+?)\\\)/g, (_, tex) =>
+          katex.renderToString(decodeEntities(tex), { displayMode: false, throwOnError: false }),
+        );
+    })
+    .join('');
+}
+
+/** Wrap bare embeds (YouTube etc.) so CSS can keep them responsive. */
+function tagEmbeds(root: HTMLElement) {
+  for (const iframe of root.querySelectorAll('.kg-embed-card iframe')) {
+    const w = Number(iframe.getAttribute('width'));
+    const h = Number(iframe.getAttribute('height'));
+    if (w && h) iframe.setAttribute('style', `aspect-ratio: ${w} / ${h};`);
+  }
+}
+
+export async function renderContent(html: string | null): Promise<string> {
+  if (!html) return '';
+  const root = parse(html, { comment: true });
+  rewriteLinks(root);
+  await processImages(root);
+  await highlightCode(root);
+  tagEmbeds(root);
+  return renderMath(root.toString());
+}
+
+/** All /content/ files a set of posts/pages/settings needs copied from Ghost. */
+export function mirrorPathsFor(items: Post[], settings: Settings): string[] {
+  const paths = new Set<string>();
+  for (const p of items) {
+    collectMirrorPaths(p.html).forEach((x) => paths.add(x));
+    [p.feature_image, p.og_image].flatMap(mirrorPathsForImage).forEach((x) => paths.add(x));
+  }
+  [settings.logo, settings.icon, settings.og_image].flatMap(mirrorPathsForImage).forEach((x) => paths.add(x));
+  return [...paths];
+}
