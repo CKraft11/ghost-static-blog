@@ -95,7 +95,7 @@ function rewriteLinks(root: HTMLElement) {
       const value = el.getAttribute(attr);
       if (!value) continue;
       const ref = parseGhostUrl(value);
-      if (ref) el.setAttribute(attr, ref.path);
+      if (ref) el.setAttribute(attr, ref.kind === 'link' ? stripRef(ref.path) : ref.path);
       else if (attr === 'href') el.setAttribute(attr, cleanOutboundLink(value));
     }
     if (el.tagName === 'SOURCE' || el.tagName === 'IMG') {
@@ -104,6 +104,13 @@ function rewriteLinks(root: HTMLElement) {
       if (srcset && /\/content\/images\//.test(srcset) && el.tagName === 'SOURCE') el.removeAttribute('srcset');
     }
   }
+}
+
+/** Ghost tags links with ?ref=<its own host>; drop that on links within the site. */
+function stripRef(path: string): string {
+  const u = new URL(path, 'https://x.invalid');
+  u.searchParams.delete('ref');
+  return u.pathname + u.search + u.hash;
 }
 
 const LANG_ALIASES: Record<string, string> = { yml: 'yaml', docker: 'dockerfile', sh: 'bash', shell: 'bash' };
