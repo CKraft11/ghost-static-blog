@@ -33,6 +33,7 @@ const related = isPage
   description={post.meta_description || excerptOf(post)}
   image={post.og_image || post.feature_image}
   type={isPage ? 'website' : 'article'}
+  backdrop={isPage ? 'gradient' : 'plain'}
   publishedAt={isPage ? undefined : post.published_at}
 >
   <Fragment slot="head" set:html={post.codeinjection_head ?? ''} />

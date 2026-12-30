@@ -8,6 +8,7 @@ import katex from 'katex';
 import { codeToHtml, bundledLanguages } from 'shiki';
 import { optimize } from './images';
 import { cleanOutboundLink, isOptimizable, originalImagePath, parseGhostUrl } from './urls';
+import { DISCUSSIONS } from '../site.config';
 import type { Post, Settings } from './ghost';
 
 const URL_ATTRS = ['href', 'src', 'poster', 'data-src'];
@@ -166,13 +167,35 @@ function tagEmbeds(root: HTMLElement) {
   }
 }
 
-export async function renderContent(html: string | null): Promise<string> {
+/** Share each gallery row by aspect ratio, so its images line up at the same height. */
+function sizeGalleries(root: HTMLElement) {
+  for (const cell of root.querySelectorAll('.kg-gallery-image')) {
+    const img = cell.querySelector('img');
+    const w = Number(img?.getAttribute('width'));
+    const h = Number(img?.getAttribute('height'));
+    if (w && h) cell.setAttribute('style', `flex: ${(w / h).toFixed(4)} 1 0%;`);
+  }
+}
+
+/** Pin comments to a known GitHub discussion instead of letting giscus search by page path. */
+function pinComments(root: HTMLElement, slug?: string) {
+  const number = slug && DISCUSSIONS[slug];
+  if (!number) return;
+  for (const script of root.querySelectorAll('script[src*="giscus.app"]')) {
+    script.setAttribute('data-mapping', 'number');
+    script.setAttribute('data-term', String(number));
+  }
+}
+
+export async function renderContent(html: string | null, slug?: string): Promise<string> {
   if (!html) return '';
   const root = parse(html, { comment: true });
   rewriteLinks(root);
   await processImages(root);
   await highlightCode(root);
   tagEmbeds(root);
+  sizeGalleries(root);
+  pinComments(root, slug);
   return renderMath(root.toString());
 }
 

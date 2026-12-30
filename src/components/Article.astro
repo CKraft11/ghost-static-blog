@@ -8,7 +8,7 @@ import { formatDate } from '../lib/format';
 
 interface Props { post: Post; isPage?: boolean; }
 const { post, isPage = false } = Astro.props;
-const html = await renderContent(post.html);
+const html = await renderContent(post.html, post.slug);
 const feature = await optimize(post.feature_image, { maxWidth: 1600 });
 const tags = publicTags(post);
 ---

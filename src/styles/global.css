@@ -5,7 +5,7 @@
 
 @font-face {
   font-family: 'Overused Grotesk';
-  src: url('/fonts/OverusedGrotesk-VF.woff2') format('woff2');
+  src: url('../assets/fonts/OverusedGrotesk-VF.woff2') format('woff2');
   font-weight: 300 900;
   font-display: swap;
 }
@@ -36,7 +36,7 @@
 
 /* ---- Reset --------------------------------------------------------------- */
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 110px; }
 body {
   margin: 0;
   font-family: var(--font);
@@ -54,6 +54,7 @@ picture > source { display: none; } /* otherwise each <source> becomes a grid/fl
 h1, h2, h3, h4, h5, h6 { margin: 0; font-weight: 700; letter-spacing: -0.01em; line-height: 1.15; }
 p { margin: 0; }
 a { color: inherit; }
+strong, b { font-weight: 700; } /* the default, "bolder", turns bold headings into weight 900 */
 button, input, textarea { font: inherit; color: inherit; }
 .visually-hidden {
   position: absolute; width: 1px; height: 1px; overflow: hidden;
@@ -64,9 +65,12 @@ button, input, textarea { font: inherit; color: inherit; }
 .glass {
   background: var(--glass-bg);
   backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
   border: 1px solid var(--border);
   box-shadow: var(--shadow);
+}
+/* Safari 17 and older. Kept separate because the CSS minifier drops one of the two when they sit together. */
+@supports not (backdrop-filter: blur(1px)) {
+  .glass { -webkit-backdrop-filter: var(--glass-blur); }
 }
 .raise { transition: box-shadow 0.5s var(--ease), transform 0.5s var(--ease); }
 .raise:hover { box-shadow: var(--shadow-raise); }
@@ -95,40 +99,36 @@ button, input, textarea { font: inherit; color: inherit; }
 }
 
 /* ---- Page frame & background ------------------------------------------- */
-.page { position: relative; min-height: 100vh; display: flex; flex-direction: column; }
+.page { position: relative; overflow-x: clip; min-height: 100vh; display: flex; flex-direction: column; }
 .page main { flex: 1; }
 .container { width: 100%; max-width: var(--page-width); margin: 0 auto; padding: 0 40px; }
 .narrow { width: 100%; max-width: calc(var(--content-width) + 32px); margin: 0 auto; padding: 0 16px; }
 
-.backdrop { position: absolute; inset: 0 0 auto 0; z-index: -1; pointer-events: none; overflow: hidden; }
-.backdrop--hero {
-  height: 1150px;
-  background: radial-gradient(125% 125% at 50% 10%, #fff 40%, #63e 100%);
-  /* fade out instead of the old theme's hard edge */
-  mask-image: linear-gradient(#000 60%, transparent);
-  -webkit-mask-image: linear-gradient(#000 60%, transparent);
+/* Fixed behind the page, one screen tall, so content scrolls over it. */
+.backdrop { position: fixed; inset: 0 0 auto 0; height: 100vh; height: 100lvh; z-index: -1; pointer-events: none; }
+.backdrop--gradient { background: radial-gradient(125% 125% at 50% 10%, #fff 40%, #63e 100%); }
+.backdrop::after { /* dot texture: src/assets/dots.svg */
+  content: ''; position: absolute; inset: 0;
+  background: url('../assets/dots.svg') center / 16px 16px;
+  mask-image: radial-gradient(ellipse 75% 75% at 50% 45%, #000 55%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 75% 75% at 50% 45%, #000 55%, transparent 100%);
 }
-.backdrop--soft { height: 720px; }
-.backdrop::before, .backdrop::after { content: ''; position: absolute; border-radius: 50%; filter: blur(60px); }
-.backdrop::before {
-  /* dot grid */
-  inset: 0; border-radius: 0; filter: none;
-  background-image: radial-gradient(rgba(34, 33, 41, 0.09) 1px, transparent 1px);
-  background-size: 14px 14px;
-  mask-image: radial-gradient(ellipse 45% 55% at 50% 40%, #000 30%, transparent 75%);
+/* Soft color glows that scroll with the page: one by the header, one behind "Explore more" */
+.glow, .explore::before {
+  content: ''; position: absolute; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(60% 60% at 20% 30%, #4f8cff, transparent 60%),
+    radial-gradient(60% 60% at 80% 20%, #8a5cff, transparent 60%),
+    radial-gradient(70% 70% at 50% 80%, #22d3ee, transparent 60%);
+  animation: drift 30s ease-in-out infinite alternate;
 }
-.backdrop::after {
-  width: 460px; height: 380px; left: 22%; top: 140px;
-  background: rgba(114, 199, 255, 0.28);
-}
-.backdrop--soft {
-  background: radial-gradient(125% 125% at 50% 0%, #fff 55%, #63e 140%);
-  mask-image: linear-gradient(#000 50%, transparent);
-  -webkit-mask-image: linear-gradient(#000 50%, transparent);
-}
+.glow { top: 100px; left: 20%; width: 28%; height: 220px; filter: blur(140px); opacity: 0.9; }
+.explore::before { inset: -220px -180px -40px; filter: blur(100px); opacity: 0.7; }
+@keyframes drift { from { transform: translate(-5%, -2%); } to { transform: translate(5%, 2%); } }
 
 /* ---- Header -------------------------------------------------------------- */
-.site-header { padding-top: 40px; position: relative; z-index: 10; }
+.site-header { padding-top: 40px; position: sticky; top: -24px; z-index: 40; pointer-events: none; }
+.site-header__bar { pointer-events: auto; background: rgba(255, 255, 255, 0.6); margin: 0 auto; white-space: nowrap; }
 .site-header__bar {
   display: flex; align-items: center; justify-content: space-between; gap: 24px;
   padding: 20px 32px;
@@ -139,10 +139,12 @@ button, input, textarea { font: inherit; color: inherit; }
 .site-nav ul { display: flex; align-items: center; gap: 24px; margin: 0; padding: 0; list-style: none; }
 .site-nav a { font-weight: 700; text-decoration: none; color: #000; }
 .site-nav__link { position: relative; padding: 4px 0; }
-.site-nav__link[aria-current='page']::after {
+.site-nav__link::after {
   content: ''; position: absolute; left: 0; right: 0; bottom: -2px;
   height: 2px; border-radius: 2px; background: var(--accent);
+  transform: scaleX(0); transform-origin: left; transition: transform 0.18s ease;
 }
+.site-nav__link:hover::after, .site-nav__link:focus-visible::after, .site-nav__link[aria-current='page']::after { transform: scaleX(1); }
 .site-nav__social { gap: 16px !important; margin-left: 8px !important; }
 .site-nav__social a { display: grid; place-items: center; }
 .site-nav__social svg { width: 20px; height: 20px; }
@@ -185,32 +187,40 @@ button, input, textarea { font: inherit; color: inherit; }
 /* ---- Home: experience carousel ----------------------------------------- */
 .experience { margin-top: 24px; }
 .experience__title { text-align: center; font-size: 40px; margin-bottom: 36px; }
-.carousel { position: relative; height: 460px; overflow: hidden; }
-.carousel__track { position: absolute; inset: 0; }
+.carousel {
+  overflow-x: auto; padding: 48px 0; margin-top: -24px;
+  mask-image: linear-gradient(to right, transparent, #000 15%, #000 85%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 15%, #000 85%, transparent);
+}
+.carousel.is-live { overflow: hidden; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.carousel.is-dragging { cursor: grabbing; }
+.carousel__track { display: flex; gap: 32px; }
 .xp-card {
-  position: absolute; top: 40px; left: 50%;
-  width: 340px; margin-left: -170px;
+  flex: 0 0 400px;
   display: grid; grid-template-rows: 150px auto 1fr auto; gap: 8px; justify-items: center;
   padding: 16px; text-align: center;
-  border-radius: var(--radius);
+  border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow);
   background: linear-gradient(#fff 45%, rgba(255, 255, 255, 0) 100%);
-  transition: transform 0.8s var(--ease), opacity 0.8s var(--ease), filter 0.8s var(--ease);
-  will-change: transform;
 }
+.is-live .xp-card { will-change: transform, opacity; }
 .xp-card img { width: 100%; height: 140px; object-fit: contain; }
-.xp-card__job { font-weight: 700; font-size: 15px; }
-.xp-card__text { font-size: 13px; line-height: 21px; color: var(--text-muted); }
-.xp-card__date { width: 100%; padding: 8px; border-radius: var(--radius-sm); font-size: 18px; font-weight: 700; }
-.xp-card.is-active .xp-card__text { color: var(--text); }
+.xp-card__job { font-weight: 700; font-size: 16px; }
+.xp-card__text { font-size: 14px; line-height: 21px; }
+.xp-card__date { width: 100%; padding: 8px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 18px; font-weight: 700; }
 
 /* ---- Explore more -------------------------------------------------------- */
-.explore { position: relative; width: 200px; height: 200px; margin: 24px auto 48px; display: block; color: #999; }
+.explore { position: relative; width: 200px; height: 200px; margin: 24px auto 48px; display: block; color: #6b7280; }
 .explore svg:first-child { width: 100%; height: 100%; animation: spin 10s linear infinite; }
+.explore__text { font-size: 12px; font-weight: 500; letter-spacing: 1.1px; text-anchor: middle; }
 .explore svg:last-child { position: absolute; top: 50%; left: 50%; width: 50px; height: 50px; transform: translate(-50%, -50%); }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* ---- Post cards (home & listings) -------------------------------------- */
 .post-list { display: grid; gap: 32px; }
+/* transform on these is animated in scripts/animations.ts, so no CSS transition on it */
+.post-card.raise, .post-card .btn { transition: box-shadow 0.4s ease-out; }
+.post-card .btn { align-self: start; transform-origin: left center; }
+.post-card .btn:hover { transform: none; }
 .post-card {
   display: grid; grid-template-columns: minmax(0, 1.1fr) 1fr; gap: 40px; align-items: center;
   padding: 32px; border-radius: var(--radius-xl);
@@ -253,6 +263,12 @@ button, input, textarea { font: inherit; color: inherit; }
 .article__tags { display: flex; flex-wrap: wrap; gap: 12px; margin: 48px 0 0; padding: 0; list-style: none; }
 .related { margin-top: 64px; }
 .related h2 { font-size: 24px; margin-bottom: 24px; }
+
+/* Images grow a little on hover; clicking opens the zoom */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .content .kg-image-card img, .content .kg-gallery-image img { transition: transform 0.4s ease-out, box-shadow 0.4s ease-out; }
+  .content .kg-image-card img:hover, .content .kg-gallery-image img:hover { transform: scale(1.05); box-shadow: var(--shadow-raise); }
+}
 
 /* ---- Ghost content ------------------------------------------------------ */
 .content { margin-top: 32px; font-size: 18px; line-height: 28px; }
@@ -351,10 +367,9 @@ button, input, textarea { font: inherit; color: inherit; }
   .hero { grid-template-columns: 1fr; }
   .hero__media { max-width: 460px; width: 100%; margin: 0 auto; }
   .post-card, .post-list--compact .post-card { grid-template-columns: 1fr; gap: 24px; padding: 20px; border-radius: var(--radius-lg); }
-  .backdrop--hero { height: 1500px; }
 }
 @media (max-width: 760px) {
-  .site-header { padding-top: 16px; }
+  .site-header { padding-top: 16px; top: -4px; }
   .site-header__bar { padding: 14px 20px; flex-wrap: wrap; }
   .nav-toggle { display: block; }
   .site-nav { display: none; width: 100%; flex-direction: column; align-items: flex-start; gap: 16px; padding: 8px 0 4px; }
@@ -362,7 +377,8 @@ button, input, textarea { font: inherit; color: inherit; }
   .site-nav__social { flex-direction: row !important; margin-left: 0 !important; }
   .nav-open .site-nav { display: flex; }
   .hero__content { padding: 28px; }
-  .xp-card { width: 280px; margin-left: -140px; }
+  .xp-card { flex-basis: 270px; }
+  .nav-open .site-header__bar { width: 100% !important; border-radius: var(--radius) !important; }
   .content { font-size: 17px; }
   .kg-bookmark-container { flex-direction: column-reverse; }
   .kg-bookmark-thumbnail { flex-basis: 160px; }

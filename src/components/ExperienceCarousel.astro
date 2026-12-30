@@ -20,11 +20,11 @@ const jobs = await Promise.all(
     <div class="carousel" data-carousel>
       <div class="carousel__track">
         {jobs.map(({ job, logo, dates }) => (
-          <article class="xp-card glass" data-card>
-            {logo ? <Picture image={logo} sizes="340px" alt={job.feature_image_alt || ''} /> : <span />}
+          <article class="xp-card" data-card>
+            {logo ? <Picture image={logo} sizes="400px" alt={job.feature_image_alt || ''} loading="eager" /> : <span />}
             <h3 class="xp-card__job">{job.title}</h3>
             <p class="xp-card__text">{excerptOf(job)}</p>
-            <p class="xp-card__date glass">{dates}</p>
+            <p class="xp-card__date">{dates}</p>
           </article>
         ))}
       </div>
@@ -33,40 +33,114 @@ const jobs = await Promise.all(
 )}
 
 <script>
-  // Simple auto-advancing carousel: the active card is centered and enlarged.
-  for (const root of document.querySelectorAll<HTMLElement>('[data-carousel]')) {
-    const cards = [...root.querySelectorAll<HTMLElement>('[data-card]')];
-    let active = cards.length - 1; // most recent job first
-    let timer: number | undefined;
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Endless slider: drifts on its own, slows on hover, can be dragged or flicked, and
+  // scales cards up as they near the center. Without JS it is a normal scrolling row.
+  const SPEED = 100; // px per second
+  const HOVER_SPEED = 20;
+  const EASE_BACK = 2.5; // how fast a flick settles back to the normal speed
 
-    const layout = () => {
-      const spacing = Math.min(380, root.clientWidth / 2.6);
-      const n = cards.length;
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const mod = (n: number, m: number) => ((n % m) + m) % m;
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-carousel]')) {
+    const track = root.querySelector<HTMLElement>('.carousel__track')!;
+    const originals = [...root.querySelectorAll<HTMLElement>('[data-card]')];
+    let cards = [...originals];
+    let step = 0; // card width + gap
+    let cardWidth = 0;
+    let width = 0;
+    let offset = 0; // px scrolled; card i is centered when offset === i * step
+    let velocity = 0;
+    let hovering = false;
+    let dragging = false;
+    let visible = true;
+    let last = 0;
+
+    const render = () => {
+      const total = cards.length * step;
+      const center = width / 2;
       cards.forEach((card, i) => {
-        let offset = i - active;
-        if (offset > n / 2) offset -= n;
-        if (offset < -n / 2) offset += n;
-        const dist = Math.abs(offset);
-        const scale = offset === 0 ? 1.18 : 0.92;
-        card.style.transform = `translateX(${offset * spacing}px) scale(${scale})`;
-        const narrow = root.clientWidth < 640; // phones: only the active card
-        card.style.opacity = offset === 0 ? '1' : dist > 1 || narrow ? '0' : '0.55';
-        card.style.filter = offset === 0 ? 'none' : 'blur(1px)';
-        card.style.zIndex = String(10 - dist);
-        card.classList.toggle('is-active', offset === 0);
-        card.setAttribute('aria-hidden', String(offset !== 0));
+        const d = mod(i * step - offset + total / 2, total) - total / 2; // distance from center
+        const near = Math.abs(d) / Math.max(center, 320); // gentler falloff on phones
+        const x = center + d - cardWidth / 2 - i * step;
+        card.style.transform = `translateX(${x}px) scale(${Math.max(0.7, 1.2 - near * 0.5)})`;
+        card.style.opacity = String(Math.max(0.3, 1 - near * 0.7));
       });
     };
-    const go = (i: number) => { active = (i + cards.length) % cards.length; layout(); };
-    const start = () => { if (!reduce) timer = window.setInterval(() => go(active + 1), 3500); };
-    const stop = () => window.clearInterval(timer);
 
-    cards.forEach((card, i) => card.addEventListener('click', () => { stop(); go(i); start(); }));
-    root.addEventListener('mouseenter', stop);
-    root.addEventListener('mouseleave', start);
-    addEventListener('resize', layout);
-    layout();
-    start();
+    const measure = () => {
+      const position = step ? offset / step : originals.length - 1; // open on the latest job
+      width = root.clientWidth;
+      cardWidth = originals[0].offsetWidth;
+      step = cardWidth + parseFloat(getComputedStyle(track).columnGap);
+      // Repeat the set until it is wide enough to wrap around out of sight.
+      while (cards.length * step < width + 2 * step) {
+        for (const card of originals) {
+          const copy = card.cloneNode(true) as HTMLElement;
+          copy.setAttribute('aria-hidden', 'true');
+          track.append(copy);
+          cards.push(copy);
+        }
+      }
+      offset = position * step;
+      render();
+    };
+
+    const tick = (now: number) => {
+      const dt = Math.min((now - last) / 1000, 0.05);
+      last = now;
+      if (visible && !dragging) {
+        const target = reduceMotion ? 0 : hovering ? HOVER_SPEED : SPEED;
+        velocity += (target - velocity) * (1 - Math.exp(-EASE_BACK * dt));
+        if (Math.abs(velocity) > 0.5) {
+          offset += velocity * dt;
+          render();
+        }
+      }
+      requestAnimationFrame(tick);
+    };
+
+    root.addEventListener('pointerenter', (e) => { hovering = e.pointerType === 'mouse'; });
+    root.addEventListener('pointerleave', () => { hovering = false; });
+    root.addEventListener('dragstart', (e) => e.preventDefault()); // don't drag the logos
+
+    let lastX = 0;
+    let lastMove = 0;
+    root.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      dragging = true;
+      velocity = 0;
+      lastX = e.clientX;
+      lastMove = e.timeStamp;
+      root.setPointerCapture(e.pointerId);
+      root.classList.add('is-dragging');
+    });
+    root.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const dx = lastX - e.clientX;
+      const dt = Math.max(e.timeStamp - lastMove, 1) / 1000;
+      velocity = velocity * 0.6 + (dx / dt) * 0.4; // smoothed, for the flick on release
+      offset += dx;
+      lastX = e.clientX;
+      lastMove = e.timeStamp;
+      render();
+    });
+    const release = (e: PointerEvent) => {
+      if (!dragging) return;
+      dragging = false;
+      root.classList.remove('is-dragging');
+      if (e.timeStamp - lastMove > 100) velocity = 0; // held still before letting go
+      velocity = Math.max(-3000, Math.min(3000, velocity));
+    };
+    root.addEventListener('pointerup', release);
+    root.addEventListener('pointercancel', release);
+
+    root.classList.add('is-live');
+    root.scrollLeft = 0;
+    measure();
+    velocity = reduceMotion ? 0 : SPEED;
+    new ResizeObserver(measure).observe(root);
+    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; }).observe(root);
+    requestAnimationFrame((now) => { last = now; tick(now); });
   }
 </script>

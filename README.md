@@ -80,3 +80,16 @@ Set `DISABLE_JXL=1` to skip JPEG XL for a quicker local production build.
 - Environment variables: `GHOST_URL` (the tunnel hostname that exposes the Content API),
   `GHOST_CONTENT_KEY`
 - Node version comes from `.node-version`
+
+## Animations
+
+`src/scripts/animations.ts` (shrinking header, post card hover) uses [Motion](https://motion.dev/docs);
+the work experience slider is in `src/components/ExperienceCarousel.astro` (speeds are constants at the top
+of its script). With "reduce motion" on in the visitor's system settings, nothing moves by itself, but the
+slider can still be dragged.
+
+## Comments
+
+The giscus embed lives in each Ghost post. `DISCUSSIONS` in `src/site.config.ts` pins a post to a GitHub
+discussion number, so giscus can't lose the thread and start an empty one. After a new post gets its first
+comment, add its number there. giscus refuses to load on localhost, so check comments on the live site.

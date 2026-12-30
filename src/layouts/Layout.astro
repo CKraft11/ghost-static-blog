@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import fontUrl from '../assets/fonts/OverusedGrotesk-VF.woff2?url';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { getSettings } from '../lib/ghost';
@@ -11,13 +12,14 @@ interface Props {
   description?: string | null;
   image?: string | null;
   type?: 'website' | 'article';
-  backdrop?: 'hero' | 'soft';
+  /** 'gradient' = purple fade with dots, 'plain' = dots only (articles) */
+  backdrop?: 'gradient' | 'plain';
   publishedAt?: string;
   bodyClass?: string;
 }
 
 const settings = await getSettings();
-const { title, description, image, type = 'website', backdrop = 'soft', publishedAt, bodyClass } = Astro.props;
+const { title, description, image, type = 'website', backdrop = 'gradient', publishedAt, bodyClass } = Astro.props;
 
 const pageTitle = title ? `${title} | ${settings.title}` : settings.meta_title || settings.title;
 const desc = description || settings.meta_description || settings.description;
@@ -36,7 +38,7 @@ const accent = settings.accent_color || '#72c7ff';
     <meta name="description" content={desc} />
     <link rel="canonical" href={canonical} />
     {icon && <link rel="icon" href={icon.src} type="image/png" />}
-    <link rel="preload" href="/fonts/OverusedGrotesk-VF.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin />
     <link rel="alternate" type="application/rss+xml" title={settings.title} href="/rss.xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
 
@@ -70,9 +72,13 @@ const accent = settings.accent_color || '#72c7ff';
   <body class={bodyClass}>
     <div class="page">
       <div class={`backdrop backdrop--${backdrop}`} aria-hidden="true"></div>
+      {backdrop === 'gradient' && <div class="glow" aria-hidden="true"></div>}
       <Header />
       <main id="main"><slot /></main>
       <Footer />
     </div>
+    <script>
+      import '../scripts/animations';
+    </script>
   </body>
 </html>

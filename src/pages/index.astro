@@ -11,7 +11,7 @@ const [home, posts, settings] = await Promise.all([getHomePage(), getPosts(), ge
 const heroHtml = await renderContent(home?.html ?? '');
 const heroImg = await optimize(home?.feature_image, { maxWidth: 900 });
 ---
-<Layout backdrop="hero" description={home?.meta_description}>
+<Layout description={home?.meta_description}>
   <h1 class="visually-hidden">{settings.title}</h1>
   <div class="container">
     <section class="hero">
@@ -26,11 +26,13 @@ const heroImg = await optimize(home?.feature_image, { maxWidth: 900 });
     <ExperienceCarousel />
 
     <a class="explore" href="#posts" aria-label="Explore more: jump to posts">
-      <svg viewBox="0 0 100 100" aria-hidden="true">
-        <path id="circlePath" d="M 50,50 m -37,0 a 37,37 0 1,1 74,0 a 37,37 0 1,1 -74,0" fill="none" />
-        <text style="font-size:12px;letter-spacing:.74px" fill="currentColor">
-          <textPath href="#circlePath" startOffset="4%">EXPLORE MORE • EXPLORE MORE •</textPath>
-        </text>
+      {/* Each phrase is centered on its own half of the circle, with a dot at each join,
+          so the ring stays symmetrical whatever the font's width. */}
+      <svg viewBox="0 0 100 100" aria-hidden="true" fill="currentColor">
+        <path id="circlePath" d="M 13,50 a 37,37 0 1,1 74,0 a 37,37 0 1,1 -74,0" fill="none" />
+        <text class="explore__text"><textPath href="#circlePath" startOffset="25%">EXPLORE MORE</textPath></text>
+        <text class="explore__text"><textPath href="#circlePath" startOffset="75%">EXPLORE MORE</textPath></text>
+        <circle cx="8.8" cy="50" r="1.6" /><circle cx="91.2" cy="50" r="1.6" />
       </svg>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <circle cx="12" cy="12" r="9" /><path d="M9 12.75l3 3 3-3M12 8.25v7.5" />
