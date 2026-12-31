@@ -58,18 +58,34 @@ const accent = settings.accent_color || '#72c7ff';
 
     {import.meta.env.PROD && SITE.googleAnalyticsId && (
       <>
-        <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${SITE.googleAnalyticsId}`}></script>
+        {/* Analytics is bigger than most pages, so it waits: first tap, scroll or key, or 8 seconds of reading. */}
         <script is:inline define:vars={{ id: SITE.googleAnalyticsId }}>
           window.dataLayer = window.dataLayer || [];
           function gtag() { dataLayer.push(arguments); }
           gtag('js', new Date());
           gtag('config', id);
+          const events = ['pointerdown', 'scroll', 'keydown'];
+          const start = () => {
+            if (window.gaStarted) return;
+            window.gaStarted = true;
+            events.forEach((e) => removeEventListener(e, start));
+            const s = document.createElement('script');
+            s.src = `https://www.googletagmanager.com/gtag/js?id=${id}`;
+            s.async = true;
+            document.head.append(s);
+          };
+          const wait = () => {
+            events.forEach((e) => addEventListener(e, start, { passive: true }));
+            setTimeout(start, 8000);
+          };
+          if (document.prerendering) document.addEventListener('prerenderingchange', wait, { once: true });
+          else addEventListener('load', wait);
         </script>
       </>
     )}
-    {/* The browser fetches a page as soon as a link is hovered, so clicks feel instant. No script involved. */}
+    {/* Chrome and Edge build the whole next page in the background when a link is hovered, so the click is instant. */}
     <script is:inline type="speculationrules" set:html={JSON.stringify({
-      prefetch: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: '/content/*' } }, { not: { href_matches: '/_astro/*' } }] }, eagerness: 'moderate' }],
+      prerender: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: '/content/*' } }, { not: { href_matches: '/_astro/*' } }, { not: { href_matches: '/*.xml' } }, { not: { selector_matches: '[href^="#"]' } }] }, eagerness: 'moderate' }],
     })}></script>
     {/* Safari and Firefox don't know speculation rules: fetch the hovered page into the browser cache instead. */}
     <script is:inline>

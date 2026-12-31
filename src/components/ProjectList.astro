@@ -15,7 +15,7 @@ const rows = await Promise.all(
   {rows.map(({ post, no, href, tags, words, figures, color, img }, i) => (
     <article>
       <a class="list__img" href={href} tabindex="-1" aria-hidden="true">
-        {img && <Picture image={img} sizes="(min-width: 680px) 230px, 92vw" alt="" loading={i < 4 ? 'eager' : 'lazy'} />}
+        {img && <Picture image={img} sizes="(min-width: 680px) 230px, 62vw" alt="" loading={i < 2 ? 'eager' : 'lazy'} />}
       </a>
       <div>
         <h2><span class="no" style={`--c:${color}`}>{no}</span> <a href={href}>{post.title}</a></h2>

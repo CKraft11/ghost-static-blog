@@ -32,7 +32,7 @@ const topicSpan = 4 - ((cards.length + 3) % 4);
 <Layout description={home?.meta_description}>
   <section class="hero">
     <div class="hero__photo">
-      {photo && <Picture image={photo} sizes="(min-width: 680px) 310px, 100vw" alt={settings.title} loading="eager" fetchpriority="high" />}
+      {photo && <Picture image={photo} sizes="(min-width: 680px) 310px, 62vw" alt={settings.title} loading="eager" fetchpriority="high" />}
       <div class="hero__links">
         <a class="button button--main" href="/resume/">Resume</a>
         <a class="button" href="/about/">Contact</a>
@@ -58,7 +58,7 @@ const topicSpan = 4 - ((cards.length + 3) % 4);
     <div class="cards">
       {cards.map(({ post, no, href, color, img }, i) => (
         <a class="card" href={href} style={`--c:${color}`}>
-          {img && <Picture image={img} sizes={i === 0 ? '(min-width: 680px) 570px, 92vw' : '(min-width: 680px) 280px, 46vw'} alt="" loading={i < 5 ? 'eager' : 'lazy'} />}
+          {img && <Picture image={img} sizes={i === 0 ? '(min-width: 680px) 570px, 62vw' : '(min-width: 680px) 280px, 31vw'} alt="" loading={i === 0 ? 'eager' : 'lazy'} />}
           <div>
             <strong><i class="no">{no}</i> {post.title}</strong>
             {i === 0 && <p>{excerptOf(post)}</p>}

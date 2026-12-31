@@ -48,7 +48,7 @@ npm run dev              # http://localhost:4321, live-reloads on code changes
 refresh. For a redesign, work on a branch: every pushed branch gets its own Cloudflare
 Pages preview URL (`<branch>.<project>.pages.dev`) without touching the live site.
 
-`npm run build && npm run preview` gives the exact production output, including JPEG XL.
+`npm run build && npm run preview` gives the exact production output.
 
 ### Where things are
 
@@ -62,17 +62,19 @@ src/
   lib/ghost.ts            Ghost Content API client
   lib/content.ts          turns Ghost HTML into site HTML (images, links, code, math)
   lib/images.ts           build-time image optimization
-integrations/jxl.mjs      JPEG XL encoding after the build
+integrations/jxl.mjs      optional JPEG XL encoding after the build (off by default)
+src/lib/gif.ts            GIF -> animated AVIF with ffmpeg
 public/content/renders/   interactive KeyShot 360° renders embedded in posts
 ```
 
 ### Images
 
-Every image from Ghost is downloaded at build time and served from the site itself in three
-formats via `<picture>`: JPEG XL, AVIF and WebP, at several widths. Browsers pick the best
-one they support. GIFs, SVGs, PDFs and other files are copied as-is.
+Every image from Ghost is downloaded at build time and served from the site itself in two
+formats via `<picture>`: AVIF and WebP, at several widths. Browsers pick the best
+one they support. SVGs, PDFs and other files are copied as-is.
 Optimized images are cached in `node_modules/.astro/`, so rebuilds only process new images.
-Set `DISABLE_JXL=1` to skip JPEG XL for a quicker local production build.
+JPEG XL is off: in tests AVIF was ~15% smaller and closer to the original. `ENABLE_JXL=1` turns it back on.
+GIFs become animated AVIF, a third to half the size.
 
 ## Cloudflare Pages settings
 

@@ -1,6 +1,7 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import jxl from './integrations/jxl.mjs';
+import gif from './integrations/gif.mjs';
 import noRocketLoader from './integrations/no-rocket-loader.mjs';
 import { loadEnv } from 'vite';
 
@@ -10,7 +11,7 @@ const ghostHost = new URL(env.GHOST_URL || 'https://ghost.cadenkraft.com').hostn
 export default defineConfig({
   site: 'https://cadenkraft.com',
   trailingSlash: 'always',
-  integrations: [sitemap(), jxl(), noRocketLoader()],
+  integrations: [sitemap(), jxl(), gif(), noRocketLoader()],
   image: {
     // Images referenced in Ghost content are downloaded and optimized at build time,
     // so the public site never loads anything from the Ghost server.

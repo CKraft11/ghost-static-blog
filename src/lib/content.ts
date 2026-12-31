@@ -14,9 +14,11 @@ import type { Post, Settings } from './ghost';
 
 const URL_ATTRS = ['href', 'src', 'poster', 'data-src'];
 
-const CONTENT_SIZES = '(min-width: 800px) 760px, calc(100vw - 32px)';
-const WIDE_SIZES = '(min-width: 1080px) 1040px, calc(100vw - 32px)';
-const FULL_SIZES = '100vw';
+// The text column is 772px at most. Phones ask for 62% of their real width: they have 3 pixels per point,
+// and about 2 is all the eye can use, for less than half the download.
+const COLUMN = 772;
+const imageSizes = (share = 1) =>
+  `(min-width: 1060px) ${Math.round(COLUMN * share)}px, (min-width: 680px) ${Math.round(94 * share)}vw, ${Math.round(62 * share)}vw`;
 
 /** Paths under /content/ that must be copied from Ghost (everything not turned into an optimized image). */
 export function collectMirrorPaths(html: string | null): string[] {
@@ -43,19 +45,17 @@ export function mirrorPathsForImage(url: string | null | undefined): string[] {
 }
 
 function sizesFor(img: HTMLElement): string {
-  const card = img.closest('.kg-card');
-  if (card?.classList.contains('kg-width-full')) return FULL_SIZES;
-  if (card?.classList.contains('kg-width-wide')) return WIDE_SIZES;
-  if (card?.classList.contains('kg-gallery-card')) {
-    const n = img.closest('.kg-gallery-row')?.querySelectorAll('img').length ?? 1;
-    return `(min-width: 1080px) ${Math.round(1040 / n)}px, ${Math.round(100 / n)}vw`;
-  }
-  return CONTENT_SIZES;
+  const row = img.closest('.kg-gallery-row');
+  if (!row) return imageSizes();
+  // Gallery rows share the width by aspect ratio (see sizeGalleries).
+  const ratio = (el: HTMLElement) => Number(el.getAttribute('width')) / Number(el.getAttribute('height')) || 1;
+  return imageSizes(ratio(img) / row.querySelectorAll('img').reduce((sum, el) => sum + ratio(el), 0));
 }
 
 async function processImages(root: HTMLElement) {
   await Promise.all(
     root.querySelectorAll('img').map(async (img) => {
+      const defaultSizes = sizesFor(img); // before the first await: the row is still untouched
       const src = img.getAttribute('src');
       const ref = parseGhostUrl(src);
       if (ref?.kind !== 'asset') return;
@@ -66,7 +66,7 @@ async function processImages(root: HTMLElement) {
       const small = !isIcon && width && width < 600;
       const opt = await optimize(src, { ...(small ? {} : { width, height }), maxWidth: isIcon ? 64 : 2400, modern: !isIcon });
       if (!opt) return;
-      const sizes = small ? `${width}px` : sizesFor(img);
+      const sizes = small ? `(min-width: 680px) ${width}px, ${Math.round(width * 0.66)}px` : defaultSizes;
       img.setAttribute('src', opt.src);
       if (opt.srcset) {
         img.setAttribute('srcset', opt.srcset);
@@ -88,13 +88,16 @@ async function processImages(root: HTMLElement) {
           .map((s) => `<source type="${s.type}" srcset="${s.srcset}" sizes="${sizes}">`)
           .join('');
         html = `<picture>${sources}${html}</picture>`;
+        // If a browser can't play the animated AVIF, drop it and show the GIF.
+        if (/\.gif$/i.test(opt.src)) html = html.replace('<img ', '<img onerror="this.onerror=null;this.previousElementSibling.remove()" ');
       }
       // Clicking a photo enlarges it (Zoom.astro); without scripts the link opens the full-size file.
       // GIFs are small files served as they are, so those may grow to twice their size.
       const scale = /\.gif$/i.test(opt.src) ? 2 : 1;
       const [w, h] = [opt.width ?? width, opt.height ?? height];
       if (w && h && !isIcon && !img.closest('a')) {
-        html = `<a class="full" href="${opt.src}" data-width="${w * scale}" data-height="${h * scale}">${html}</a>`;
+        const full = scale === 2 && opt.sources[0] ? opt.sources[0].srcset : opt.src;
+        html = `<a class="full" href="${full}" data-width="${w * scale}" data-height="${h * scale}">${html}</a>`;
       }
       img.replaceWith(parse(html));
     }),
@@ -187,6 +190,7 @@ export function renderMath(html: string): string {
 /** Every embed becomes a plain full-width frame: YouTube cards, and iframes pasted into HTML cards with their own sizes. */
 function tagEmbeds(root: HTMLElement) {
   for (const iframe of root.querySelectorAll('iframe')) {
+    iframe.setAttribute('loading', 'lazy'); // 3D viewers and videos are megabytes; wait until they are near
     // "Responsive" wrapper: a zero-height box whose padding sets the shape.
     const wrap = iframe.parentNode as HTMLElement | null;
     const padding = wrap?.getAttribute?.('style')?.match(/padding-bottom:\s*([\d.]+)%/)?.[1];
@@ -243,6 +247,7 @@ function pinComments(root: HTMLElement, slug?: string) {
   for (const script of root.querySelectorAll('script[src*="giscus.app"]')) {
     script.setAttribute('data-theme', `${SITE.url}/giscus.css`);
     script.insertAdjacentHTML('beforebegin', '<div id="comments"></div>'); // the sidebar links here
+    script.setAttribute('data-loading', 'lazy');
     if (!number) continue;
     script.setAttribute('data-mapping', 'number');
     script.setAttribute('data-term', String(number));

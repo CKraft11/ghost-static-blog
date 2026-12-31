@@ -17,6 +17,16 @@
   font-display: swap;
 }
 
+/* Arial shaped like Overused Grotesk, so text doesn't jump when the real font arrives. */
+@font-face {
+  font-family: 'Sans fallback';
+  src: local('Arial'), local('Helvetica'), local('Liberation Sans'), local('Roboto');
+  size-adjust: 95.7%;
+  ascent-override: 104.4%;
+  descent-override: 36.6%;
+  line-gap-override: 0%;
+}
+
 :root {
   --ink: #0e0f11;
   --ink-2: #5a5e63;
@@ -30,7 +40,7 @@
   --drop: 2px 2px 0 #c6c9cc;
   --pad: 22px;
   --mono: 'Commit Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-  --sans: 'Overused Grotesk', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --sans: 'Overused Grotesk', 'Sans fallback', 'Helvetica Neue', Helvetica, Arial, sans-serif;
 }
 
 /* ---- Base ---------------------------------------------------------------- */
