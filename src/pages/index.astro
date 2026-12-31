@@ -33,8 +33,10 @@ const topicSpan = 4 - ((cards.length + 3) % 4);
   <section class="hero">
     <div class="hero__photo">
       {photo && <Picture image={photo} sizes="(min-width: 680px) 310px, 100vw" alt={settings.title} loading="eager" fetchpriority="high" />}
-      <a class="hero__resume" href="/resume/">Resume</a>
-      <a href="/about/">Contact</a>
+      <div class="hero__links">
+        <a class="button button--main" href="/resume/">Resume</a>
+        <a class="button" href="/about/">Contact</a>
+      </div>
     </div>
     <div class="hero__intro">
       <h1>{name || settings.title}</h1>
@@ -67,7 +69,7 @@ const topicSpan = 4 - ((cards.length + 3) % 4);
       <div class="topics" style={`--span:${topicSpan}`}>
         <h3>Topics</h3>
         <Tags tags={topics.map((t) => t.tag)} />
-        <p><a class="link" href="/posts/">All projects with summaries</a></p>
+        <p><a class="button" href="/posts/">All projects with summaries</a></p>
       </div>
     </div>
   </section>

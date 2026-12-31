@@ -14,6 +14,6 @@ const nav = settings.navigation.map((item) => {
 ---
 <header class="top">
   <a class="top__name" href="/">{logo && <img src={logo.src} alt="" width="28" height="28" />}{settings.title}</a>
-  <nav aria-label="Main">{nav.map((n) => <a href={n.href} aria-current={n.active ? 'page' : undefined}>{n.label}</a>)}</nav>
+  <nav aria-label="Main">{nav.map((n) => <a class="button" href={n.href} aria-current={n.active ? 'page' : undefined}>{n.label}</a>)}</nav>
   <nav class="top__out" aria-label="Elsewhere">{SITE.social.map((s) => <a href={s.href}>{s.label}</a>)}</nav>
 </header>

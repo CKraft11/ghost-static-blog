@@ -96,6 +96,7 @@ Everything is `src/styles/global.css` plus the components.
 
 - Heading 2 for main sections, Heading 3 for parts of a section. The post title is the only Heading 1.
 - Don't add dividers around headings: the theme draws the line under every Heading 2.
+- Callouts: the emoji becomes a label. Warning signs (⚠️ ❗ 🚨 🛑 ⛔ 🔥) show "Warning", any other shows "Note", none shows no label.
 - Code blocks: set the language in Ghost to get highlighting. Colors are in `src/lib/code-theme.ts`.
 - Math: `$x$` inside a sentence, `$$x$$` on its own line.
 

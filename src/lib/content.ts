@@ -9,7 +9,7 @@ import { codeToHtml, bundledLanguages } from 'shiki';
 import { codeTheme } from './code-theme';
 import { optimize } from './images';
 import { cleanOutboundLink, isOptimizable, originalImagePath, parseGhostUrl } from './urls';
-import { DISCUSSIONS } from '../site.config';
+import { DISCUSSIONS, TOPIC_COLORS } from '../site.config';
 import type { Post, Settings } from './ghost';
 
 const URL_ATTRS = ['href', 'src', 'poster', 'data-src'];
@@ -200,6 +200,15 @@ function guardBookmarks(root: HTMLElement) {
   }
 }
 
+/** Callouts get a word instead of the emoji picked in Ghost. One without an emoji gets no label. */
+const WARNING = /[\u26a0\u2757\u203c\u26d4\u{1f6a8}\u{1f6d1}\u{1f525}]/u;
+function labelCallouts(root: HTMLElement) {
+  for (const el of root.querySelectorAll('.kg-callout-emoji')) {
+    const [label, topic] = WARNING.test(el.textContent) ? ['Warning', 'motors'] : ['Note', 'coding'];
+    el.replaceWith(`<div class="callout__label" style="--c:${TOPIC_COLORS[topic]}">${label}</div>`);
+  }
+}
+
 /** Pin comments to a known GitHub discussion instead of letting giscus search by page path. */
 function pinComments(root: HTMLElement, slug?: string) {
   const number = slug && DISCUSSIONS[slug];
@@ -220,6 +229,7 @@ export async function renderContent(html: string | null, slug?: string): Promise
   tagEmbeds(root);
   sizeGalleries(root);
   guardBookmarks(root);
+  labelCallouts(root);
   pinComments(root, slug);
   return renderMath(root.toString());
 }
