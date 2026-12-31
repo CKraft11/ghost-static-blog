@@ -45,7 +45,7 @@ function jxlSrcset(src: string, widths: number[]): string {
  */
 export async function optimize(
   url: string | null | undefined,
-  opts: { maxWidth?: number; width?: number; height?: number; format?: 'webp' | 'png'; modern?: boolean } = {},
+  opts: { maxWidth?: number; width?: number; height?: number; format?: 'webp' | 'png'; modern?: boolean; quality?: number } = {},
 ): Promise<OptimizedImage | null> {
   if (!url) return null;
   const ref = parseGhostUrl(url);
@@ -68,7 +68,7 @@ export async function optimize(
     const widths = [...new Set([...STEPS.filter((w) => w < top), top])];
 
     const variant = (format: 'webp' | 'avif' | 'png') =>
-      getImage({ src, format, quality: QUALITY[format], width: top, height, widths });
+      getImage({ src, format, quality: opts.quality ?? QUALITY[format], width: top, height, widths });
 
     const [fallback, avif] = await Promise.all([
       variant(fallbackFormat),

@@ -40,7 +40,6 @@ export const TOPIC_COLORS: Record<string, string> = {
   coding: '#c0d7f8',
   'solar-car': '#c3e6c9',
   robotics: '#dccdf5',
-  '3dprinting': '#b9e6e8',
   tutorial: '#f8cce0',
 };
-export const SPARE_COLORS = ['#fad6b1', '#dfe9ae', '#d9dde3'];
+export const SPARE_COLORS = ['#b9e6e8', '#fad6b1', '#dfe9ae', '#d9dde3'];

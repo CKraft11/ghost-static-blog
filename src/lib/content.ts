@@ -2,7 +2,7 @@
 //   - images are optimized at build time (WebP + srcset)
 //   - Ghost files/media are copied into the build (see src/pages/content/[...path].ts)
 //   - links to Ghost become site-relative
-//   - $$...$$ math is rendered with KaTeX, code blocks are highlighted with Shiki
+//   - $$...$$ and $...$ math is rendered with KaTeX, code blocks are highlighted with Shiki
 import { parse, HTMLElement } from 'node-html-parser';
 import katex from 'katex';
 import { codeToHtml, bundledLanguages } from 'shiki';
@@ -143,7 +143,11 @@ function decodeEntities(s: string) {
     .replace(/&amp;/g, '&');
 }
 
-/** Render $$...$$ (display) and \(...\) (inline) math, skipping <pre>, <code> and <script>. */
+/** `$x$` is math, "$30 for four $30 computers" is not: no spaces inside the dollars, and it must look like math. */
+const INLINE_MATH = /\$(?!\s)([^$<>\n]+?)(?<!\s)\$(?!\d)/g;
+const looksLikeMath = (tex: string) => /^[a-zA-Z]$|[\\^_=(){}]/.test(tex);
+
+/** Render $$...$$ (display) and $...$ or \(...\) (inline) math, skipping <pre>, <code>, <script> and tags. */
 export function renderMath(html: string): string {
   return html
     .split(/(<pre[\s\S]*?<\/pre>|<code[\s\S]*?<\/code>|<script[\s\S]*?<\/script>)/i)
@@ -155,6 +159,9 @@ export function renderMath(html: string): string {
         )
         .replace(/\\\(([\s\S]+?)\\\)/g, (_, tex) =>
           katex.renderToString(decodeEntities(tex), { displayMode: false, throwOnError: false }),
+        )
+        .replace(INLINE_MATH, (all, tex) =>
+          looksLikeMath(tex) ? katex.renderToString(decodeEntities(tex), { displayMode: false, throwOnError: false }) : all,
         );
     })
     .join('');

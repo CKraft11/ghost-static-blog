@@ -61,7 +61,7 @@ main { padding: 0 var(--pad); }
 .top nav { display: flex; }
 .top nav a { border-right: var(--hair); }
 /* The logo file has wide transparent margins; pull them in. */
-.top__name img { width: 42px; height: 42px; margin: -11px 3px -11px -9px; vertical-align: middle; }
+.top__name img { width: 28px; height: 28px; margin: -6px 2px -4px -5px; vertical-align: middle; }
 .top a:hover { background: var(--tint); text-decoration: none; }
 .top .top__name { padding-left: var(--pad); font-weight: 700; border-right: var(--hair); }
 .top a[aria-current='page'] { background: var(--tint); }
@@ -171,6 +171,7 @@ main { padding: 0 var(--pad); }
 .lede__text { max-width: 74ch; margin: 5px 0 10px; font-size: 16px; line-height: 23px; }
 .lede .facts { margin-top: 14px; }
 .body { max-width: 760px; margin-top: 20px; }
+.body--page:has(.feature) { max-width: none; }
 .body--toc { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 32px; max-width: none; }
 .body__main { min-width: 0; }
 .feature { margin-bottom: 18px; }
@@ -187,6 +188,8 @@ main { padding: 0 var(--pad); }
 .content h2 { margin-top: 32px; padding-bottom: 4px; font-size: 21px; line-height: 26px; border-bottom: var(--dots); }
 .content h3 { margin-top: 24px; font-size: 17px; line-height: 22px; }
 .content h4 { margin-top: 18px; font-size: 16px; }
+/* Main headings already have a line; hide a divider placed right next to one in Ghost. */
+.content h2 + hr, .content hr:has(+ h2) { display: none; }
 .content h2 + *, .content h3 + *, .content h4 + * { margin-top: 8px; }
 .content a:not(.full) { text-decoration: underline; text-underline-offset: 3px; }
 .content a:not(.full):hover { background: var(--tint); }

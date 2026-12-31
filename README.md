@@ -91,6 +91,12 @@ Everything is `src/styles/global.css` plus the components.
 - Project numbers, word counts, figure counts, the project table and the timeline are computed from Ghost in `src/lib/facts.ts`.
 - The home page introduction comes from the Ghost page with slug `home` (first h2 = name, first h3 = job title).
 
+## Writing posts
+
+- Heading 2 for main sections, Heading 3 for parts of a section. The post title is the only Heading 1.
+- Don't add dividers around headings: the theme draws the line under every Heading 2.
+- Math: `$x$` inside a sentence, `$$x$$` on its own line.
+
 ## Comments
 
 The giscus embed lives in each Ghost post. `DISCUSSIONS` in `src/site.config.ts` pins a post to a GitHub

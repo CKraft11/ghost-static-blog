@@ -10,7 +10,8 @@ import Tags from './Tags.astro';
 interface Props { post: Post; isPage?: boolean; related?: Post[] }
 const { post, isPage = false, related = [] } = Astro.props;
 const html = await renderContent(post.html, post.slug);
-const feature = await optimize(post.feature_image, { maxWidth: 1600 });
+// Page images are documents (the resume): keep small text sharp, and link to the full-size file.
+const feature = await optimize(post.feature_image, isPage ? { maxWidth: 3400, quality: 92, modern: false } : { maxWidth: 1600 });
 const toc = isPage ? [] : outline(html);
 const entries = await getEntries();
 const at = entries.findIndex((e) => e.post.id === post.id);
@@ -42,7 +43,7 @@ const others = [
     </header>
   ) : <h1 class="title">{post.title}</h1>}
 
-  <div class:list={['body', { 'body--toc': toc.length > 0 }]}>
+  <div class:list={['body', { 'body--toc': toc.length > 0, 'body--page': isPage }]}>
     {toc.length > 0 && (
       <details class="toc">
         <summary>Contents</summary>
@@ -52,7 +53,9 @@ const others = [
     <div class="body__main">
       {feature && (
         <figure class="feature">
-          <Picture image={feature} sizes="(min-width: 1000px) 760px, 92vw" alt={post.feature_image_alt || post.title} loading="eager" fetchpriority="high" />
+          {isPage
+            ? <a href={feature.src}><Picture image={feature} sizes="(min-width: 1060px) 1016px, 92vw" alt={post.feature_image_alt || post.title} loading="eager" fetchpriority="high" /></a>
+            : <Picture image={feature} sizes="(min-width: 1000px) 760px, 92vw" alt={post.feature_image_alt || post.title} loading="eager" fetchpriority="high" />}
           {post.feature_image_caption && <figcaption set:html={post.feature_image_caption} />}
         </figure>
       )}
