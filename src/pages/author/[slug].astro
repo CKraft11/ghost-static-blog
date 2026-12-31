@@ -1,7 +1,7 @@
 ---
 import type { GetStaticPaths } from 'astro';
 import Layout from '../../layouts/Layout.astro';
-import IndexTable from '../../components/IndexTable.astro';
+import ProjectList from '../../components/ProjectList.astro';
 import { getEntries, type Entry } from '../../lib/facts';
 import { getAuthors, type Author } from '../../lib/ghost';
 
@@ -16,6 +16,7 @@ export const getStaticPaths = (async () => {
 const { author, entries } = Astro.props as { author: Author; entries: Entry[] };
 ---
 <Layout title={author.name} description={author.bio}>
-  <header class="title"><h1>{author.name}</h1>{author.bio && <p>{author.bio}</p>}</header>
-  <IndexTable entries={entries} />
+  <h1 class="band">{author.name}</h1>
+  {author.bio && <p class="lead">{author.bio}</p>}
+  <ProjectList entries={entries} />
 </Layout>

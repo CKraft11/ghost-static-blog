@@ -1,0 +1,30 @@
+---
+// One row per project: text on the left, image on the right.
+import type { Entry } from '../lib/facts';
+import { isoDate, num } from '../lib/facts';
+import { excerptOf } from '../lib/ghost';
+import { optimize } from '../lib/images';
+import Picture from './Picture.astro';
+import Tags from './Tags.astro';
+
+interface Props { entries: Entry[] }
+const rows = await Promise.all(
+  Astro.props.entries.map(async (e) => ({ ...e, img: await optimize(e.post.feature_image, { maxWidth: 1400 }) })),
+);
+---
+{rows.map(({ post, no, href, tags, words, figures, img }, i) => (
+  <article class="pair pair--row">
+    <div>
+      <h2><a href={href}>{post.title}</a></h2>
+      <Tags no={no} tags={tags} />
+      <p>{excerptOf(post)}</p>
+      <p class="dim">{isoDate(post.published_at)}. {num(words)} words, {figures} figures, {post.reading_time} min.</p>
+      <p><a class="button button--green" href={href}>Read<span class="sr"> {post.title}</span> →</a></p>
+    </div>
+    {img && (
+      <a class="shot" href={href} tabindex="-1" aria-hidden="true">
+        <Picture image={img} sizes="(min-width: 700px) 410px, 92vw" alt="" loading={i < 2 ? 'eager' : 'lazy'} />
+      </a>
+    )}
+  </article>
+))}

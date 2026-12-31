@@ -31,3 +31,16 @@ export const DISCUSSIONS: Record<string, number> = {
   'ironless-cycloidal-planetary-actuator': 11,
   '3d-printed-dual-cycloidal-actuator': 12, // 9 is an older, empty duplicate
 };
+
+// One color per topic (Ghost tag slug), used for tags, the color bar and the timeline.
+// New topics take the next unused color from the end of the list.
+export const TOPIC_COLORS: Record<string, string> = {
+  motors: '#e0252b',
+  build: '#f6b800',
+  coding: '#1d4fa8',
+  'solar-car': '#00834e',
+  robotics: '#7b3a96',
+  '3dprinting': '#00a3dc',
+  tutorial: '#dd1f86',
+};
+export const SPARE_COLORS = ['#c25a1c', '#6d8f3a', '#5c6670', '#0f7c86'];

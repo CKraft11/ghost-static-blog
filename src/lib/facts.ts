@@ -1,6 +1,7 @@
 // Numbers shown around the site. All of them are computed from Ghost content at build time.
 import { execSync } from 'node:child_process';
 import { parse } from 'node-html-parser';
+import { SPARE_COLORS, TOPIC_COLORS } from '../site.config';
 import { getExperience, getPosts, getTags, publicTags, type Post, type Tag } from './ghost';
 
 export interface Entry {
@@ -44,6 +45,13 @@ export async function getTopics() {
     })
     .filter((t) => t.count > 0)
     .sort((a, b) => b.count - a.count || a.tag.name.localeCompare(b.tag.name));
+}
+
+const spare = new Map<string, string>();
+export function topicColor(slug: string): string {
+  if (TOPIC_COLORS[slug]) return TOPIC_COLORS[slug];
+  if (!spare.has(slug)) spare.set(slug, SPARE_COLORS[spare.size % SPARE_COLORS.length]);
+  return spare.get(slug)!;
 }
 
 export const sum = <T>(items: T[], of: (item: T) => number) => items.reduce((n, item) => n + of(item), 0);
@@ -92,4 +100,6 @@ function commit(): string {
     return 'unknown';
   }
 }
-export const build = { commit: commit(), date: isoDate(new Date()) };
+/** PROD on the live branch, otherwise DEV. */
+const env = process.env.CF_PAGES_BRANCH === 'main' ? 'PROD' : 'DEV';
+export const build = { env, commit: commit(), date: isoDate(new Date()) };

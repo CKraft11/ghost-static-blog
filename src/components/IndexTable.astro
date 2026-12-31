@@ -1,66 +1,37 @@
 ---
-// The project index: one row per post, with a topic matrix.
-import type { Entry } from '../lib/facts';
-import { getTopics, isoDate, num, sum } from '../lib/facts';
-import { excerptOf } from '../lib/ghost';
-import { optimize } from '../lib/images';
-import Picture from './Picture.astro';
-
-interface Props { entries: Entry[]; topic?: string; totals?: boolean }
-const { entries, topic, totals = false } = Astro.props;
-const topics = await getTopics();
-const rows = await Promise.all(
-  entries.map(async (e) => ({ ...e, img: await optimize(e.post.feature_image, { maxWidth: 1400 }) })),
-);
+// Every project on one line each.
+import { getEntries, getTopics, isoDate, num, sum, topicColor } from '../lib/facts';
+const [entries, topics] = await Promise.all([getEntries(), getTopics()]);
 ---
-<table class="index">
+<table class="ledger index">
   <thead>
-    <tr>
-      <th scope="col" class="index__no">No.</th>
-      <th scope="col" class="index__img"><span class="sr">Image</span></th>
-      <th scope="col">Project</th>
-      {topics.map(({ tag }) => (
-        <th scope="col" class:list={['index__topic', { on: tag.slug === topic }]}><a href={`/tag/${tag.slug}/`}>{tag.name}</a></th>
-      ))}
-      <th scope="col" class="index__date">Published</th>
-      <th scope="col" class="n">Words</th>
-      <th scope="col" class="n">Figures</th>
-      <th scope="col" class="n">Minutes</th>
-    </tr>
+    <tr><th>No.</th><th>Project</th><th class="index__wide">Topics</th><th class="index__wide">Published</th><th class="n index__wide">Words</th><th class="n">Figures</th><th class="n">Minutes</th></tr>
   </thead>
   <tbody>
-    {rows.map(({ post, no, href, tags, words, figures, img }, i) => (
+    {entries.map((e) => (
       <tr>
-        <td class="index__no">{no}</td>
-        <td class="index__img">{img && <Picture image={img} sizes="84px" alt="" loading={i < 4 ? 'eager' : 'lazy'} />}</td>
-        <td class="index__main">
-          <a class="index__title" href={href}>{post.title}</a>
-          <p>{excerptOf(post)}</p>
-          <p class="index__small"><span class="index__dup">{isoDate(post.published_at)}, {post.reading_time} min, </span>{tags.map((t) => t.name).join(', ')}</p>
-        </td>
-        {topics.map(({ tag }) => {
-          const on = tags.some((t) => t.slug === tag.slug);
-          return <td class="index__topic">{on && <i class="mark"><span class="sr">{tag.name}</span></i>}</td>;
-        })}
-        <td class="index__date">{isoDate(post.published_at)}</td>
-        <td class="n">{num(words)}</td>
-        <td class="n">{figures}</td>
-        <td class="n">{post.reading_time}</td>
+        <td class="mono">{e.no}</td>
+        <td><a href={e.href}>{e.post.title}</a></td>
+        <td class="index__wide index__topics">{topics.map(({ tag }) => {
+          const on = e.tags.some((t) => t.slug === tag.slug);
+          return <i title={on ? tag.name : undefined} style={on ? `--c:${topicColor(tag.slug)}` : undefined} class:list={{ on }}>{on && <span class="sr">{tag.name} </span>}</i>;
+        })}</td>
+        <td class="mono index__wide">{isoDate(e.post.published_at)}</td>
+        <td class="mono n index__wide">{num(e.words)}</td>
+        <td class="mono n">{e.figures}</td>
+        <td class="mono n">{e.post.reading_time}</td>
       </tr>
     ))}
   </tbody>
-  {totals && (
-    <tfoot>
-      <tr>
-        <td class="index__no">{entries.length}</td>
-        <td class="index__img"></td>
-        <td>Total</td>
-        {topics.map(({ count }) => <td class="index__topic">{count}</td>)}
-        <td class="index__date"></td>
-        <td class="n">{num(sum(entries, (e) => e.words))}</td>
-        <td class="n">{sum(entries, (e) => e.figures)}</td>
-        <td class="n">{sum(entries, (e) => e.post.reading_time)}</td>
-      </tr>
-    </tfoot>
-  )}
+  <tfoot>
+    <tr>
+      <td class="mono">{entries.length}</td><td>Total</td><td class="index__wide"></td><td class="index__wide"></td>
+      <td class="mono n index__wide">{num(sum(entries, (e) => e.words))}</td>
+      <td class="mono n">{sum(entries, (e) => e.figures)}</td>
+      <td class="mono n">{sum(entries, (e) => e.post.reading_time)}</td>
+    </tr>
+  </tfoot>
 </table>
+<p class="tags index__key">
+  {topics.map(({ tag, count }) => <a class="tag tag--topic" style={`--c:${topicColor(tag.slug)}`} href={`/tag/${tag.slug}/`}>{tag.name} {count}</a>)}
+</p>

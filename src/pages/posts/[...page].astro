@@ -1,7 +1,7 @@
 ---
 import type { GetStaticPaths, Page } from 'astro';
 import Layout from '../../layouts/Layout.astro';
-import IndexTable from '../../components/IndexTable.astro';
+import ProjectList from '../../components/ProjectList.astro';
 import Pagination from '../../components/Pagination.astro';
 import { getEntries, type Entry } from '../../lib/facts';
 import { SITE } from '../../site.config';
@@ -12,7 +12,7 @@ export const getStaticPaths = (async ({ paginate }) =>
 const { page } = Astro.props as { page: Page<Entry> };
 ---
 <Layout title="Posts">
-  <header class="title"><h1>Projects</h1><p>{page.total} write-ups, newest first. Select a column heading to see one topic.</p></header>
-  <IndexTable entries={page.data} totals={page.lastPage === 1} />
+  <h1 class="band">Projects</h1>
+  <ProjectList entries={page.data} />
   <Pagination page={page} />
 </Layout>

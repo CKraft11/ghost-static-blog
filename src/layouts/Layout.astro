@@ -75,8 +75,10 @@ const accent = settings.accent_color || '#72c7ff';
   </head>
   <body class={bodyClass}>
     <a class="skip" href="#main">Skip to content</a>
-    <Header />
-    <main id="main"><slot /></main>
-    <Footer />
+    <div class="sheet">
+      <Header />
+      <main id="main"><slot /></main>
+      <Footer />
+    </div>
   </body>
 </html>

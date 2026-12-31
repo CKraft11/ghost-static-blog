@@ -1,6 +1,6 @@
 ---
 // Jobs as bars and projects as numbered ticks on one time axis.
-import { getEntries, getJobs, yearFraction } from '../lib/facts';
+import { getEntries, getJobs, topicColor, yearFraction } from '../lib/facts';
 
 const [entries, allJobs] = await Promise.all([getEntries(), getJobs()]);
 const jobs = allJobs.filter((j) => Number.isFinite(j.start) && Number.isFinite(j.end)).reverse();
@@ -32,7 +32,7 @@ const years = Array.from({ length: last - first }, (_, i) => first + i);
     ))}
     {lanes.map((lane, i) => (
       <div class:list={['time__row time__posts', { first: i === 0 }]}>
-        {lane.map((d) => <a href={d.href} style={`left:${pct(d.at)}`} title={d.post.title}>{d.no}<span class="sr"> {d.post.title}</span></a>)}
+        {lane.map((d) => <a href={d.href} style={`left:${pct(d.at)};--c:${d.tags[0] ? topicColor(d.tags[0].slug) : 'currentColor'}`} title={d.post.title}>{d.no}<span class="sr"> {d.post.title}</span></a>)}
       </div>
     ))}
   </div>

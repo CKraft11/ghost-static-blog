@@ -1,15 +1,8 @@
 ---
-import { getSettings } from '../lib/ghost';
-import { parseGhostUrl } from '../lib/urls';
 import { build } from '../lib/facts';
 import { SITE } from '../site.config';
-
-const settings = await getSettings();
 ---
-<footer class="bar bar--foot">
-  <span>© {new Date().getFullYear()} {SITE.author}</span>
-  <nav aria-label="Footer">
-    {settings.secondary_navigation.map((l) => <a href={parseGhostUrl(l.url)?.path ?? l.url}>{l.label}</a>)}
-  </nav>
-  <span class="bar__out">Built {build.date} from {build.commit}</span>
+<footer class="foot">
+  <span>© {new Date().getFullYear()} {SITE.author}. Built {build.date}.</span>
+  <span class="tags"><span class:list={['tag', build.env === 'PROD' ? 'tag--prod' : 'tag--dev']}>{build.env}</span><span class="tag">{build.commit}</span></span>
 </footer>

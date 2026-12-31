@@ -1,9 +1,9 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import IndexTable from '../components/IndexTable.astro';
-import { getEntries } from '../lib/facts';
 ---
 <Layout title="Page not found">
-  <header class="title"><h1>Page not found</h1><p>Nothing is published at this address. These are all the projects.</p></header>
-  <IndexTable entries={await getEntries()} />
+  <h1 class="band">Page not found</h1>
+  <p class="lead">Nothing is published at this address. These are all the projects.</p>
+  <IndexTable />
 </Layout>

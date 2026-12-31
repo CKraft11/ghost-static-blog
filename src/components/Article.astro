@@ -1,76 +1,74 @@
 ---
 import katexCss from 'katex/dist/katex.min.css?url';
-import { publicTags, type Post } from '../lib/ghost';
+import type { Post } from '../lib/ghost';
 import { renderContent } from '../lib/content';
 import { optimize } from '../lib/images';
 import { getEntries, isoDate, num, outline } from '../lib/facts';
 import Picture from './Picture.astro';
+import Tags from './Tags.astro';
 
 interface Props { post: Post; isPage?: boolean; related?: Post[] }
 const { post, isPage = false, related = [] } = Astro.props;
 const html = await renderContent(post.html, post.slug);
 const feature = await optimize(post.feature_image, { maxWidth: 1600 });
-const toc = outline(html);
-const tags = publicTags(post);
+const toc = isPage ? [] : outline(html);
 const entries = await getEntries();
 const at = entries.findIndex((e) => e.post.id === post.id);
-const entry = entries[at];
+const entry = isPage ? undefined : entries[at];
 const newer = entry && entries[at - 1];
 const older = entry && entries[at + 1];
-const relatedEntries = entries.filter((e) => related.some((r) => r.id === e.post.id));
+const others = [
+  ...(newer ? [{ label: 'Next', e: newer }] : []),
+  ...(older ? [{ label: 'Previous', e: older }] : []),
+  ...entries
+    .filter((e) => related.some((r) => r.id === e.post.id) && e !== newer && e !== older)
+    .map((e) => ({ label: 'Related', e })),
+];
 ---
 {html.includes('class="katex') && <link rel="stylesheet" href={katexCss} />}
-<div class:list={['sheet', { 'sheet--page': isPage }]}>
-  {!isPage && (
-    <aside class="sheet__toc">
-      {toc.length > 0 && (
-        <nav aria-label="Contents">
-          <h2 class="head">Contents</h2>
-          <ol>{toc.map((h) => <li class={`d${h.depth}`}><a href={`#${h.id}`}>{h.text}</a></li>)}</ol>
-        </nav>
-      )}
-    </aside>
-  )}
+<article>
+  <h1 class="band">{post.title}</h1>
 
-  <article class="sheet__main">
-    <header>
-      <h1>{post.title}</h1>
-      {!isPage && post.custom_excerpt && <p class="sheet__abstract">{post.custom_excerpt}</p>}
-    </header>
-    {!isPage && toc.length > 0 && (
-      <details class="toc-small">
-        <summary>Contents, {toc.length} sections</summary>
-        <ol>{toc.map((h) => <li class={`d${h.depth}`}><a href={`#${h.id}`}>{h.text}</a></li>)}</ol>
-      </details>
-    )}
-    {feature && (
-      <figure class="sheet__feature">
-        <Picture image={feature} sizes="(min-width: 800px) 760px, 100vw" alt={post.feature_image_alt || post.title} loading="eager" fetchpriority="high" />
-        {post.feature_image_caption && <figcaption set:html={post.feature_image_caption} />}
-      </figure>
-    )}
-    <div class="content" set:html={html} />
-  </article>
-
-  {!isPage && entry && (
-    <aside class="sheet__data">
-      <table class="facts">
-        <caption>Project {entry.no}</caption>
+  {entry && (
+    <header class="pair">
+      <div>
+        <Tags no={entry.no} tags={entry.tags} />
+        {post.custom_excerpt && <p>{post.custom_excerpt}</p>}
+      </div>
+      <table class="ledger facts">
         <tbody>
           <tr><th scope="row">Author</th><td>{post.primary_author && <a href={`/author/${post.primary_author.slug}/`}>{post.primary_author.name}</a>}</td></tr>
-          <tr><th scope="row">Published</th><td><time datetime={post.published_at}>{isoDate(post.published_at)}</time></td></tr>
-          <tr><th scope="row">Last edit</th><td>{isoDate(post.updated_at)}</td></tr>
-          <tr><th scope="row">Words</th><td>{num(entry.words)}</td></tr>
-          <tr><th scope="row">Figures</th><td>{entry.figures}</td></tr>
-          <tr><th scope="row">Reading time</th><td>{post.reading_time} min</td></tr>
-          <tr><th scope="row">Topics</th><td>{tags.map((t, i) => <>{i > 0 && ', '}<a href={`/tag/${t.slug}/`}>{t.name}</a></>)}</td></tr>
+          <tr><th scope="row">Published</th><td class="mono"><time datetime={post.published_at}>{isoDate(post.published_at)}</time></td></tr>
+          <tr><th scope="row">Last edit</th><td class="mono">{isoDate(post.updated_at)}</td></tr>
+          <tr><th scope="row">Length</th><td class="mono">{num(entry.words)} words, {entry.figures} figures, {post.reading_time} min</td></tr>
         </tbody>
       </table>
-      <nav class="links" aria-label="Other projects">
-        {newer && <><h2 class="head">Next</h2><a href={newer.href}><b>{newer.no}</b> {newer.post.title}</a></>}
-        {older && <><h2 class="head">Previous</h2><a href={older.href}><b>{older.no}</b> {older.post.title}</a></>}
-        {relatedEntries.length > 0 && <><h2 class="head">Related</h2>{relatedEntries.map((e) => <a href={e.href}><b>{e.no}</b> {e.post.title}</a>)}</>}
-      </nav>
-    </aside>
+    </header>
   )}
-</div>
+
+  {feature && (
+    <figure class="feature">
+      <Picture image={feature} sizes="(min-width: 900px) 824px, 92vw" alt={post.feature_image_alt || post.title} loading="eager" fetchpriority="high" />
+      {post.feature_image_caption && <figcaption set:html={post.feature_image_caption} />}
+    </figure>
+  )}
+
+  <div class:list={['body', { 'body--toc': toc.length > 0 }]}>
+    {toc.length > 0 && (
+      <details class="toc">
+        <summary>Contents</summary>
+        <ol class="ledger">{toc.map((h) => <li class={`d${h.depth}`}><a href={`#${h.id}`}>{h.text}</a></li>)}</ol>
+      </details>
+    )}
+    <div class="content" set:html={html} />
+  </div>
+</article>
+
+{others.length > 0 && (
+  <section>
+    <h2 class="rule">More projects</h2>
+    <table class="ledger facts facts--links">
+      <tbody>{others.map(({ label, e }) => <tr><th scope="row">{label}</th><td class="mono">{e.no}</td><td><a href={e.href}>{e.post.title}</a></td></tr>)}</tbody>
+    </table>
+  </section>
+)}
