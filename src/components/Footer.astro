@@ -1,9 +1,9 @@
 ---
-import { shortDate } from '../lib/facts';
+import { build, shortDate } from '../lib/facts';
 import { SITE } from '../site.config';
 ---
 <footer class="foot">
   {SITE.social.map((s) => <a href={s.href}>{s.label}</a>)}
   <a href="/rss.xml">RSS</a>
-  <span>Updated {shortDate(new Date())}</span>
+  <span class="foot__build">Updated {shortDate(new Date())} <b class={build.env.toLowerCase()}>{build.env}</b> <i>{build.commit}</i></span>
 </footer>

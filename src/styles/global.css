@@ -60,13 +60,19 @@ main { padding: 0 var(--pad); }
 .top a { display: block; padding: 6px 14px 7px; }
 .top nav { display: flex; }
 .top nav a { border-right: var(--hair); }
+/* The logo file has wide transparent margins; pull them in. */
+.top__name img { width: 42px; height: 42px; margin: -11px 3px -11px -9px; vertical-align: middle; }
 .top a:hover { background: var(--tint); text-decoration: none; }
 .top .top__name { padding-left: var(--pad); font-weight: 700; border-right: var(--hair); }
 .top a[aria-current='page'] { background: var(--tint); }
 .top__out { margin-left: auto; }
 .top .top__out a { border-right: 0; border-left: var(--hair); }
 .foot { display: flex; flex-wrap: wrap; gap: 2px 18px; margin-top: 40px; padding: 7px var(--pad) 8px; font: 400 12.5px/18px var(--mono); color: var(--ink-2); border-top: var(--hair); }
-.foot span { margin-left: auto; }
+.foot__build { margin-left: auto; }
+.foot b, .foot i { padding: 0 5px; color: var(--ink); border: var(--hair); }
+.foot b { margin-left: 8px; }
+.foot .dev { background: var(--tint); }
+.foot .prod { background: #c3e6c9; }
 
 /* ---- Parts --------------------------------------------------------------- */
 .title { margin-top: 20px; font-size: 26px; line-height: 31px; letter-spacing: -0.012em; text-wrap: balance; }
@@ -217,10 +223,10 @@ main { padding: 0 var(--pad); }
 .kg-bookmark-content { flex: 1; min-width: 0; padding: 10px 12px; font: 400 12.5px/18px var(--mono); }
 .kg-bookmark-title { font: 700 16px/20px var(--sans); }
 .kg-bookmark-description { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.kg-bookmark-metadata { display: flex; align-items: center; gap: 6px; margin-top: 6px; color: var(--ink-2); }
+.kg-bookmark-metadata { overflow-wrap: anywhere; display: flex; align-items: center; gap: 6px; margin-top: 6px; color: var(--ink-2); }
 .content .kg-bookmark-icon { width: 16px; height: 16px; }
-.kg-bookmark-thumbnail { position: relative; flex: 0 0 26%; min-height: 96px; border-left: var(--hair); }
-.kg-bookmark-thumbnail img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.kg-bookmark-thumbnail { position: relative; flex: 0 0 192px; min-height: 96px; border-left: var(--hair); }
+.kg-bookmark-thumbnail img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .kg-bookmark-thumbnail .full { display: contents; }
 
 .content .kg-file-card a.kg-file-card-container {
@@ -290,7 +296,8 @@ main { padding: 0 var(--pad); }
   .facts--row { display: grid; grid-template-columns: repeat(2, 1fr); border-bottom: 0; }
   .facts--row div { padding: 4px 0 5px; border-left: 0; border-bottom: var(--hair); }
   .more li { padding: 9px 0; }
-  .foot span { margin-left: 0; }
+  .foot__build { margin-left: 0; }
+  .kg-bookmark-thumbnail { flex-basis: 34%; }
 }
 @media print {
   html { background: none; }

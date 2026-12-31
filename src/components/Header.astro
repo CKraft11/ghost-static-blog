@@ -1,9 +1,11 @@
 ---
 import { getSettings } from '../lib/ghost';
+import { optimize } from '../lib/images';
 import { parseGhostUrl } from '../lib/urls';
 import { SITE } from '../site.config';
 
 const settings = await getSettings();
+const logo = await optimize(settings.logo, { maxWidth: 160, format: 'png', modern: false });
 const current = Astro.url.pathname;
 const nav = settings.navigation.map((item) => {
   const href = parseGhostUrl(item.url)?.path ?? item.url;
@@ -11,7 +13,7 @@ const nav = settings.navigation.map((item) => {
 });
 ---
 <header class="top">
-  <a class="top__name" href="/">{settings.title}</a>
+  <a class="top__name" href="/">{logo && <img src={logo.src} alt="" width="42" height="42" />}{settings.title}</a>
   <nav aria-label="Main">{nav.map((n) => <a href={n.href} aria-current={n.active ? 'page' : undefined}>{n.label}</a>)}</nav>
   <nav class="top__out" aria-label="Elsewhere">{SITE.social.map((s) => <a href={s.href}>{s.label}</a>)}</nav>
 </header>

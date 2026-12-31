@@ -179,6 +179,19 @@ function sizeGalleries(root: HTMLElement) {
   }
 }
 
+/** Some bookmark images live on other sites and disappear over time: drop those instead of showing a broken image. */
+function guardBookmarks(root: HTMLElement) {
+  for (const img of root.querySelectorAll('.kg-bookmark-card img')) {
+    const src = img.getAttribute('src') ?? '';
+    if (!/^https?:/.test(src)) continue;
+    const thumb = img.closest('.kg-bookmark-thumbnail');
+    const drop = thumb ? "this.closest('.kg-bookmark-thumbnail').remove()" : 'this.remove()';
+    img.setAttribute('src', src.replace(/^http:/, 'https:'));
+    img.setAttribute('onerror', drop);
+    if (thumb) img.setAttribute('onload', `if(this.naturalWidth<48)${drop}`); // spacer images
+  }
+}
+
 /** Pin comments to a known GitHub discussion instead of letting giscus search by page path. */
 function pinComments(root: HTMLElement, slug?: string) {
   const number = slug && DISCUSSIONS[slug];
@@ -197,6 +210,7 @@ export async function renderContent(html: string | null, slug?: string): Promise
   await highlightCode(root);
   tagEmbeds(root);
   sizeGalleries(root);
+  guardBookmarks(root);
   pinComments(root, slug);
   return renderMath(root.toString());
 }

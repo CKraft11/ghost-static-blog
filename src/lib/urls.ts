@@ -49,7 +49,8 @@ export const originalImagePath = (path: string) =>
 
 export const assetFetchUrl = (path: string) => ghostOrigin + encodeURI(path);
 
-const OPTIMIZABLE = /\.(jpe?g|png|webp|avif|tiff?)$/i;
+// Ghost saves some bookmark thumbnails without a file extension; those are images too.
+const OPTIMIZABLE = /\.(jpe?g|png|webp|avif|tiff?)$|^\/content\/images\/(.*\/)?[^/.]+$/i;
 export const isOptimizable = (path: string) => OPTIMIZABLE.test(path);
 
 /** Remove the `?ref=<ghost host>` Ghost appends to outbound links. */

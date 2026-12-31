@@ -1,4 +1,5 @@
 // Numbers shown around the site. All of them are computed from Ghost content at build time.
+import { execSync } from 'node:child_process';
 import { parse } from 'node-html-parser';
 import { SPARE_COLORS, TOPIC_COLORS } from '../site.config';
 import { getExperience, getPosts, getTags, publicTags, type Post, type Tag } from './ghost';
@@ -96,3 +97,14 @@ export function yearFraction(iso: string): number {
 
 export const shortDate = (iso: string | Date) =>
   new Date(iso).toLocaleDateString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric', year: 'numeric' });
+
+function commit(): string {
+  if (process.env.CF_PAGES_COMMIT_SHA) return process.env.CF_PAGES_COMMIT_SHA.slice(0, 7);
+  try {
+    return execSync('git rev-parse --short HEAD', { encoding: 'utf8' }).trim();
+  } catch {
+    return 'unknown';
+  }
+}
+/** PROD on the live site (Cloudflare building main), DEV everywhere else. */
+export const build = { env: process.env.CF_PAGES_BRANCH === 'main' ? 'PROD' : 'DEV', commit: commit() };
