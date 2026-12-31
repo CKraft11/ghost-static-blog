@@ -62,9 +62,11 @@ async function processImages(root: HTMLElement) {
       const width = Number(img.getAttribute('width')) || undefined;
       const height = Number(img.getAttribute('height')) || undefined;
       const isIcon = img.classList.contains('kg-bookmark-icon');
-      const opt = await optimize(src, { width, height, maxWidth: isIcon ? 64 : 2400, modern: !isIcon });
+      // A small width is usually a display size set in Ghost, not the file's: read the real one, but show it that small.
+      const small = !isIcon && width && width < 600;
+      const opt = await optimize(src, { ...(small ? {} : { width, height }), maxWidth: isIcon ? 64 : 2400, modern: !isIcon });
       if (!opt) return;
-      const sizes = sizesFor(img);
+      const sizes = small ? `${width}px` : sizesFor(img);
       img.setAttribute('src', opt.src);
       if (opt.srcset) {
         img.setAttribute('srcset', opt.srcset);
@@ -73,7 +75,7 @@ async function processImages(root: HTMLElement) {
         img.removeAttribute('srcset');
         img.removeAttribute('sizes');
       }
-      if (opt.width && opt.height) {
+      if (!small && opt.width && opt.height) {
         img.setAttribute('width', String(opt.width));
         img.setAttribute('height', String(opt.height));
       }
@@ -85,8 +87,9 @@ async function processImages(root: HTMLElement) {
           .map((s) => `<source type="${s.type}" srcset="${s.srcset}" sizes="${sizes}">`)
           .join('');
         const picture = `<picture>${sources}${img.toString()}</picture>`;
-        // Clicking a figure opens the full-size file (no lightbox script needed).
-        img.replaceWith(parse(img.closest('a') ? picture : `<a class="full" href="${opt.src}">${picture}</a>`));
+        // Clicking a photo enlarges it (Zoom.astro); without scripts the link opens the full-size file.
+        const size = `data-width="${opt.width}" data-height="${opt.height}"`;
+        img.replaceWith(parse(img.closest('a') ? picture : `<a class="full" href="${opt.src}" ${size}>${picture}</a>`));
       }
     }),
   );

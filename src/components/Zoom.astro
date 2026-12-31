@@ -1,0 +1,37 @@
+---
+// Click a photo to enlarge it; click anywhere, press Esc or go Back to return to the post.
+---
+<dialog class="zoom" aria-label="Enlarged photo">
+  <img alt="" />
+  <p></p>
+  <button class="button" type="button">Close</button>
+</dialog>
+<script is:inline>
+  {
+    const zoom = document.querySelector('.zoom');
+    const [img, caption] = zoom.children;
+    addEventListener('click', (e) => {
+      const link = e.target.closest?.('a.full');
+      if (!link || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      const small = link.querySelector('img');
+      const { width: w, height: h } = link.dataset;
+      caption.textContent = link.closest('figure')?.querySelector('figcaption')?.textContent.trim() ?? '';
+      const room = caption.textContent ? 110 : 60;
+      img.style.width = `min(${w}px, 100vw - 34px, (100dvh - ${room}px) * ${w / h})`;
+      img.style.aspectRatio = `${w} / ${h}`;
+      img.alt = small.alt;
+      // Show the copy already on the page, then swap in the full-size one once it has loaded.
+      img.src = small.currentSrc || small.src;
+      const full = new Image();
+      full.onload = () => { if (zoom.dataset.href === link.href) img.src = link.href; };
+      zoom.dataset.href = link.href;
+      full.src = link.href;
+      zoom.showModal();
+      history.pushState({ zoom: true }, '');
+    });
+    zoom.addEventListener('click', () => zoom.close());
+    zoom.addEventListener('close', () => { if (history.state?.zoom) history.back(); });
+    addEventListener('popstate', () => { if (zoom.open) zoom.close(); });
+  }
+</script>

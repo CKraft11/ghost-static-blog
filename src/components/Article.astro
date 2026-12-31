@@ -6,6 +6,7 @@ import { optimize } from '../lib/images';
 import { getEntries, shortDate, num, outline } from '../lib/facts';
 import Picture from './Picture.astro';
 import Tags from './Tags.astro';
+import Zoom from './Zoom.astro';
 
 interface Props { post: Post; isPage?: boolean; related?: Post[] }
 const { post, isPage = false, related = [] } = Astro.props;
@@ -55,7 +56,7 @@ const others = [
         <figure class="feature">
           {isPage
             ? <a href={feature.src}><Picture image={feature} sizes="(min-width: 1060px) 1016px, 92vw" alt={post.feature_image_alt || post.title} loading="eager" fetchpriority="high" /></a>
-            : <Picture image={feature} sizes="(min-width: 1000px) 760px, 92vw" alt={post.feature_image_alt || post.title} loading="eager" fetchpriority="high" />}
+            : <a class="full" href={feature.src} data-width={feature.width} data-height={feature.height}><Picture image={feature} sizes="(min-width: 1000px) 760px, 92vw" alt={post.feature_image_alt || post.title} loading="eager" fetchpriority="high" /></a>}
           {post.feature_image_caption && <figcaption set:html={post.feature_image_caption} />}
         </figure>
       )}
@@ -63,6 +64,7 @@ const others = [
     </div>
   </div>
 </article>
+<Zoom />
 
 {others.length > 0 && (
   <section>
