@@ -81,16 +81,22 @@ async function processImages(root: HTMLElement) {
       }
       img.setAttribute('loading', 'lazy');
       img.setAttribute('decoding', 'async');
+      let html = img.toString();
       if (opt.sources.length) {
         // <picture>: JPEG XL, then AVIF, then the WebP <img> above.
         const sources = opt.sources
           .map((s) => `<source type="${s.type}" srcset="${s.srcset}" sizes="${sizes}">`)
           .join('');
-        const picture = `<picture>${sources}${img.toString()}</picture>`;
-        // Clicking a photo enlarges it (Zoom.astro); without scripts the link opens the full-size file.
-        const size = `data-width="${opt.width}" data-height="${opt.height}"`;
-        img.replaceWith(parse(img.closest('a') ? picture : `<a class="full" href="${opt.src}" ${size}>${picture}</a>`));
+        html = `<picture>${sources}${html}</picture>`;
       }
+      // Clicking a photo enlarges it (Zoom.astro); without scripts the link opens the full-size file.
+      // GIFs are small files served as they are, so those may grow to twice their size.
+      const scale = /\.gif$/i.test(opt.src) ? 2 : 1;
+      const [w, h] = [opt.width ?? width, opt.height ?? height];
+      if (w && h && !isIcon && !img.closest('a')) {
+        html = `<a class="full" href="${opt.src}" data-width="${w * scale}" data-height="${h * scale}">${html}</a>`;
+      }
+      img.replaceWith(parse(html));
     }),
   );
 }
