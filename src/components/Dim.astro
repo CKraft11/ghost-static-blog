@@ -1,0 +1,6 @@
+---
+// Section heading drawn as a dimension line: |<——— label ———>|
+interface Props { as?: 'h2' | 'h3'; id?: string }
+const { as: Tag = 'h2', id } = Astro.props;
+---
+<Tag class="dim" id={id}><span><slot /></span></Tag>

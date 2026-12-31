@@ -1,7 +1,7 @@
 // Numbers shown around the site. All of them are computed from Ghost content at build time.
 import { execSync } from 'node:child_process';
 import { parse } from 'node-html-parser';
-import { SPARE_COLORS, TOPIC_COLORS } from '../site.config';
+import { SPARE_HATCH, TOPIC_HATCH } from '../site.config';
 import { getExperience, getPosts, getTags, publicTags, type Post, type Tag } from './ghost';
 
 export interface Entry {
@@ -48,10 +48,10 @@ export async function getTopics() {
 }
 
 const spare = new Map<string, string>();
-export function topicColor(slug: string): string {
-  if (TOPIC_COLORS[slug]) return TOPIC_COLORS[slug];
-  if (!spare.has(slug)) spare.set(slug, SPARE_COLORS[spare.size % SPARE_COLORS.length]);
-  return spare.get(slug)!;
+/** CSS class of a topic's hatching. */
+export function hatch(slug: string): string {
+  if (!TOPIC_HATCH[slug] && !spare.has(slug)) spare.set(slug, SPARE_HATCH[spare.size % SPARE_HATCH.length]);
+  return `hatch h-${TOPIC_HATCH[slug] ?? spare.get(slug)}`;
 }
 
 export const sum = <T>(items: T[], of: (item: T) => number) => items.reduce((n, item) => n + of(item), 0);
@@ -100,6 +100,4 @@ function commit(): string {
     return 'unknown';
   }
 }
-/** PROD on the live branch, otherwise DEV. */
-const env = process.env.CF_PAGES_BRANCH === 'main' ? 'PROD' : 'DEV';
-export const build = { env, commit: commit(), date: isoDate(new Date()) };
+export const build = { commit: commit(), date: isoDate(new Date()) };

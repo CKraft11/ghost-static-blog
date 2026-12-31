@@ -16,7 +16,7 @@ export const getStaticPaths = (async () => {
 const { author, entries } = Astro.props as { author: Author; entries: Entry[] };
 ---
 <Layout title={author.name} description={author.bio}>
-  <h1 class="band">{author.name}</h1>
+  <h1 class="title">{author.name}</h1>
   {author.bio && <p class="lead">{author.bio}</p>}
   <ProjectList entries={entries} />
 </Layout>

@@ -3,6 +3,7 @@
 import type { GetStaticPaths } from 'astro';
 import Layout from '../layouts/Layout.astro';
 import Article from '../components/Article.astro';
+import { getEntries, isoDate } from '../lib/facts';
 import { excerptOf, getPages, getPosts, type Post } from '../lib/ghost';
 
 export const getStaticPaths = (async () => {
@@ -14,6 +15,8 @@ export const getStaticPaths = (async () => {
 }) satisfies GetStaticPaths;
 
 const { post, isPage, posts } = Astro.props as { post: Post; isPage: boolean; posts: Post[] };
+
+const entry = isPage ? undefined : (await getEntries()).find((e) => e.post.id === post.id);
 
 // Related: posts sharing the most tags, newest first.
 const tagSet = new Set(post.tags.map((t) => t.slug));
@@ -33,6 +36,8 @@ const related = isPage
   image={post.og_image || post.feature_image}
   type={isPage ? 'website' : 'article'}
   publishedAt={isPage ? undefined : post.published_at}
+  date={isoDate(post.updated_at)}
+  sheet={entry && `${Number(entry.no)} of ${posts.length}`}
 >
   <Fragment slot="head" set:html={post.codeinjection_head ?? ''} />
   <Article post={post} isPage={isPage} related={related} />

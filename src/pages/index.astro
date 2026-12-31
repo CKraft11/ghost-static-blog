@@ -1,17 +1,18 @@
 ---
 import { parse } from 'node-html-parser';
 import Layout from '../layouts/Layout.astro';
+import Dim from '../components/Dim.astro';
 import IndexTable from '../components/IndexTable.astro';
 import Timeline from '../components/Timeline.astro';
 import Picture from '../components/Picture.astro';
-import Tags from '../components/Tags.astro';
 import { excerptOf, getHomePage, getSettings } from '../lib/ghost';
 import { renderContent } from '../lib/content';
 import { optimize } from '../lib/images';
-import { getEntries, getJobs, isoDate, num } from '../lib/facts';
-import { SITE } from '../site.config';
+import { getEntries, getJobs, getTopics, hatch } from '../lib/facts';
 
-const [home, settings, entries, jobs] = await Promise.all([getHomePage(), getSettings(), getEntries(), getJobs()]);
+const [home, settings, entries, jobs, topics] = await Promise.all([
+  getHomePage(), getSettings(), getEntries(), getJobs(), getTopics(),
+]);
 
 // The Ghost "Home" page: its first h2 is the name, first h3 the job title, the rest the introduction.
 const intro = parse(await renderContent(home?.html ?? ''));
@@ -25,74 +26,53 @@ const photo = await optimize(home?.feature_image, { maxWidth: 900 });
 const cards = await Promise.all(
   entries.map(async (e) => ({ ...e, img: await optimize(e.post.feature_image, { maxWidth: 1400 }) })),
 );
-const latest = cards[0];
 ---
 <Layout description={home?.meta_description}>
-  <h1 class="band">{name || settings.title}{role && <>, <span>{role}</span></>}</h1>
-
-  <section class="pair">
+  <section class="hero">
     <div>
-      <div class="intro" set:html={intro.toString()} />
-      <p class="buttons"><a class="button button--yellow" href="/resume/">Resume →</a> <a class="button" href="/about/">Contact →</a></p>
-      {photo && <div class="shot shot--photo"><Picture image={photo} sizes="(min-width: 700px) 410px, 92vw" alt={settings.title} loading="eager" fetchpriority="high" /></div>}
+      <h1>{name || settings.title}</h1>
+      {role && <p class="hero__role">{role}</p>}
+      <div class="hero__text" set:html={intro.toString()} />
+      <p><a class="button" href="/resume/">Resume</a> <a class="button button--open" href="/about/">Contact</a></p>
     </div>
-    <div>
-      <h2>Work experience</h2>
-      <table class="ledger jobs">
-        <tbody>
-          {jobs.map(({ job, company, dates }) => (
-            <tr><td>
-              <strong>{company}</strong>, {job.title}
-              <span class="mono jobs__dates">{dates}</span>
-              <p>{excerptOf(job)}</p>
-            </td></tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    {photo && <div class="hero__photo"><Picture image={photo} sizes="(min-width: 760px) 340px, 92vw" alt={settings.title} loading="eager" fetchpriority="high" /></div>}
   </section>
 
-  {latest && (
-    <section>
-      <h2 class="rule">Latest project</h2>
-      <div class="pair">
-        <div>
-          <h3><a href={latest.href}>{latest.post.title}</a></h3>
-          <Tags no={latest.no} tags={latest.tags} />
-          <p>{excerptOf(latest.post)}</p>
-          <p class="dim">{isoDate(latest.post.published_at)}. {num(latest.words)} words, {latest.figures} figures, {latest.post.reading_time} min.</p>
-          <p><a class="button button--green" href={latest.href}>Read the write-up →</a></p>
-        </div>
-        {latest.img && <a class="shot" href={latest.href} tabindex="-1" aria-hidden="true"><Picture image={latest.img} sizes="(min-width: 700px) 410px, 92vw" alt="" /></a>}
-      </div>
-    </section>
-  )}
-
   <section id="posts">
-    <h2 class="rule">Projects</h2>
+    <Dim>{entries.length} projects</Dim>
     <div class="cards">
-      {cards.map(({ post, no, href, img }) => (
+      {cards.map(({ post, no, href, img }, i) => (
         <a href={href}>
-          {img && <Picture image={img} sizes="(min-width: 700px) 200px, 46vw" alt="" />}
-          <span><b class="mono">{no}</b> {post.title}</span>
+          {img && <Picture image={img} sizes={i === 0 ? '(min-width: 760px) 520px, 92vw' : '(min-width: 760px) 255px, 46vw'} alt="" loading={i < 5 ? 'eager' : 'lazy'} />}
+          <b class="balloon">{no}</b>
+          <span><strong>{post.title}</strong>{i === 0 && <em>{excerptOf(post)}</em>}</span>
         </a>
       ))}
-      <a class="cards__all" href="/posts/"><span>All {entries.length} projects with descriptions →</span></a>
+      <div class="key">
+        <h3>Hatching key</h3>
+        <ul>{topics.map(({ tag, count }) => <li><a href={`/tag/${tag.slug}/`}><i class={hatch(tag.slug)}></i>{tag.name}<span>{count}</span></a></li>)}</ul>
+      </div>
     </div>
   </section>
 
   <section>
-    <h2 class="rule">Index</h2>
+    <Dim>Parts list</Dim>
     <IndexTable />
   </section>
 
   <section>
-    <h2 class="rule">Timeline</h2>
-    <Timeline />
+    <Dim>Work experience</Dim>
+    <table class="jobs">
+      <tbody>
+        {jobs.map(({ job, company, dates }) => (
+          <tr><th scope="row">{company}</th><td>{job.title}</td><td class="jobs__dates">{dates}</td><td>{excerptOf(job)}</td></tr>
+        ))}
+      </tbody>
+    </table>
   </section>
 
   <section>
-    <h2 class="rule">Imprint</h2>
-    <p>{SITE.author} is on {SITE.social.map((s, i) => <>{i > 0 && (i === SITE.social.length - 1 ? ' and ' : ', ')}<a class="link" href={s.href}>{s.label}</a></>)}. New projects are announced in the <a class="link" href="/rss.xml">RSS feed</a>.</p>
+    <Dim>Timeline</Dim>
+    <Timeline />
   </section>
 </Layout>

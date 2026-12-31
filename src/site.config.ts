@@ -32,15 +32,15 @@ export const DISCUSSIONS: Record<string, number> = {
   '3d-printed-dual-cycloidal-actuator': 12, // 9 is an older, empty duplicate
 };
 
-// One color per topic (Ghost tag slug), used for tags, the color bar and the timeline.
-// New topics take the next unused color from the end of the list.
-export const TOPIC_COLORS: Record<string, string> = {
-  motors: '#e0252b',
-  build: '#f6b800',
-  coding: '#1d4fa8',
-  'solar-car': '#00834e',
-  robotics: '#7b3a96',
-  '3dprinting': '#00a3dc',
-  tutorial: '#dd1f86',
+// Each topic (Ghost tag slug) has a hatching pattern, like materials on a section drawing.
+// Patterns are the .h-* classes in src/styles/global.css. New topics take a spare one.
+export const TOPIC_HATCH: Record<string, string> = {
+  build: 'solid',
+  coding: 'dots',
+  motors: 'diagonal',
+  'solar-car': 'cross',
+  robotics: 'vertical',
+  '3dprinting': 'horizontal',
+  tutorial: 'back',
 };
-export const SPARE_COLORS = ['#c25a1c', '#6d8f3a', '#5c6670', '#0f7c86'];
+export const SPARE_HATCH = ['grid', 'half', 'open'];

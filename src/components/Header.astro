@@ -1,30 +1,17 @@
 ---
 import { getSettings } from '../lib/ghost';
-import { getEntries, topicColor } from '../lib/facts';
 import { parseGhostUrl } from '../lib/urls';
 import { SITE } from '../site.config';
 
-const [settings, entries] = await Promise.all([getSettings(), getEntries()]);
+const settings = await getSettings();
 const current = Astro.url.pathname;
 const nav = settings.navigation.map((item) => {
   const href = parseGhostUrl(item.url)?.path ?? item.url;
   return { label: item.label, href, active: href === '/' ? current === '/' : current.startsWith(href) };
 });
-const social = SITE.social.filter((s) => s.label !== 'Twitter').map((s) => ({ label: s.label, href: s.href, active: false }));
 ---
 <header class="top">
-  <div class="top__row">
-    <a class="top__name" href="/">{settings.title}</a>
-    {/* The color bar is data: each block is a project, oldest first, striped by its topics. */}
-    <nav class="swatches" aria-label="Projects, oldest first">
-      {[...entries].reverse().map((e) => (
-        <a href={e.href} title={`${e.no} ${e.post.title}`} aria-label={e.post.title} style={`flex-grow:${Math.max(e.tags.length, 1)}`}>
-          {e.tags.map((t) => <i style={`background:${topicColor(t.slug)}`}></i>)}
-        </a>
-      ))}
-    </nav>
-  </div>
-  <nav class="tabs" aria-label="Main">
-    {[...nav, ...social].map((n) => <a href={n.href} aria-current={n.active ? 'page' : undefined}>{n.label}</a>)}
-  </nav>
+  <a class="top__name" href="/">{settings.title}</a>
+  <nav aria-label="Main">{nav.map((n) => <a href={n.href} aria-current={n.active ? 'page' : undefined}>{n.label}</a>)}</nav>
+  <nav class="top__out" aria-label="Elsewhere">{SITE.social.map((s) => <a href={s.href}>{s.label}</a>)}</nav>
 </header>

@@ -1,11 +1,6 @@
 ---
-// "PROJECT 11" plus one colored tag per topic.
 import type { Tag } from '../lib/ghost';
-import { topicColor } from '../lib/facts';
-interface Props { no?: string; tags: Tag[] }
-const { no, tags } = Astro.props;
+import { hatch } from '../lib/facts';
+interface Props { tags: Tag[] }
 ---
-<p class="tags">
-  {no && <span class="tag">No. {no}</span>}
-  {tags.map((t) => <a class="tag tag--topic" style={`--c:${topicColor(t.slug)}`} href={`/tag/${t.slug}/`}>{t.name}</a>)}
-</p>
+<p class="tags">{Astro.props.tags.map((t) => <a href={`/tag/${t.slug}/`}><i class={hatch(t.slug)}></i>{t.name}</a>)}</p>

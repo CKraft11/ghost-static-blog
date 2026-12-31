@@ -1,37 +1,39 @@
 ---
-// Every project on one line each.
-import { getEntries, getTopics, isoDate, num, sum, topicColor } from '../lib/facts';
+// The parts list: every project on one line, with a hatched cell for each of its topics.
+import { getEntries, getTopics, hatch, isoDate, num, sum } from '../lib/facts';
 const [entries, topics] = await Promise.all([getEntries(), getTopics()]);
 ---
-<table class="ledger index">
+<table class="parts">
   <thead>
-    <tr><th>No.</th><th>Project</th><th class="index__wide">Topics</th><th class="index__wide">Published</th><th class="n index__wide">Words</th><th class="n">Figures</th><th class="n">Minutes</th></tr>
+    <tr>
+      <th>No.</th><th>Project</th>
+      {topics.map(({ tag }) => <th class="parts__topic wide"><a href={`/tag/${tag.slug}/`}>{tag.name}</a></th>)}
+      <th class="n wide">Published</th><th class="n wide">Words</th><th class="n">Figures</th><th class="n">Minutes</th>
+    </tr>
   </thead>
   <tbody>
     {entries.map((e) => (
       <tr>
-        <td class="mono">{e.no}</td>
-        <td><a href={e.href}>{e.post.title}</a></td>
-        <td class="index__wide index__topics">{topics.map(({ tag }) => {
-          const on = e.tags.some((t) => t.slug === tag.slug);
-          return <i title={on ? tag.name : undefined} style={on ? `--c:${topicColor(tag.slug)}` : undefined} class:list={{ on }}>{on && <span class="sr">{tag.name} </span>}</i>;
-        })}</td>
-        <td class="mono index__wide">{isoDate(e.post.published_at)}</td>
-        <td class="mono n index__wide">{num(e.words)}</td>
-        <td class="mono n">{e.figures}</td>
-        <td class="mono n">{e.post.reading_time}</td>
+        <td>{e.no}</td>
+        <td class="parts__name"><a href={e.href}>{e.post.title}</a></td>
+        {topics.map(({ tag }) => e.tags.some((t) => t.slug === tag.slug)
+          ? <td class={`parts__topic wide ${hatch(tag.slug)}`}><span class="sr">{tag.name}</span></td>
+          : <td class="parts__topic wide"></td>)}
+        <td class="n wide">{isoDate(e.post.published_at)}</td>
+        <td class="n wide">{num(e.words)}</td>
+        <td class="n">{e.figures}</td>
+        <td class="n">{e.post.reading_time}</td>
       </tr>
     ))}
   </tbody>
   <tfoot>
     <tr>
-      <td class="mono">{entries.length}</td><td>Total</td><td class="index__wide"></td><td class="index__wide"></td>
-      <td class="mono n index__wide">{num(sum(entries, (e) => e.words))}</td>
-      <td class="mono n">{sum(entries, (e) => e.figures)}</td>
-      <td class="mono n">{sum(entries, (e) => e.post.reading_time)}</td>
+      <td>{entries.length}</td><td class="parts__name">Total</td>
+      {topics.map(({ count }) => <td class="parts__topic wide">{count}</td>)}
+      <td class="wide"></td>
+      <td class="n wide">{num(sum(entries, (e) => e.words))}</td>
+      <td class="n">{sum(entries, (e) => e.figures)}</td>
+      <td class="n">{sum(entries, (e) => e.post.reading_time)}</td>
     </tr>
   </tfoot>
 </table>
-<p class="tags index__key">
-  {topics.map(({ tag, count }) => <a class="tag tag--topic" style={`--c:${topicColor(tag.slug)}`} href={`/tag/${tag.slug}/`}>{tag.name} {count}</a>)}
-</p>

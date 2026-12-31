@@ -12,7 +12,7 @@ export const getStaticPaths = (async ({ paginate }) =>
 const { page } = Astro.props as { page: Page<Entry> };
 ---
 <Layout title="Posts">
-  <h1 class="band">Projects</h1>
+  <h1 class="title">Projects</h1>
   <ProjectList entries={page.data} />
   <Pagination page={page} />
 </Layout>

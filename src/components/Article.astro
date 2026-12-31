@@ -6,6 +6,7 @@ import { optimize } from '../lib/images';
 import { getEntries, isoDate, num, outline } from '../lib/facts';
 import Picture from './Picture.astro';
 import Tags from './Tags.astro';
+import Dim from './Dim.astro';
 
 interface Props { post: Post; isPage?: boolean; related?: Post[] }
 const { post, isPage = false, related = [] } = Astro.props;
@@ -27,48 +28,47 @@ const others = [
 ---
 {html.includes('class="katex') && <link rel="stylesheet" href={katexCss} />}
 <article>
-  <h1 class="band">{post.title}</h1>
+  <header class="lede">
+    <h1 class="title">{entry && <b class="balloon">{entry.no}</b>}{post.title}</h1>
+    {entry && post.custom_excerpt && <p class="lede__text">{post.custom_excerpt}</p>}
+    {entry && <Tags tags={entry.tags} />}
+  </header>
 
   {entry && (
-    <header class="pair">
-      <div>
-        <Tags no={entry.no} tags={entry.tags} />
-        {post.custom_excerpt && <p>{post.custom_excerpt}</p>}
-      </div>
-      <table class="ledger facts">
-        <tbody>
-          <tr><th scope="row">Author</th><td>{post.primary_author && <a href={`/author/${post.primary_author.slug}/`}>{post.primary_author.name}</a>}</td></tr>
-          <tr><th scope="row">Published</th><td class="mono"><time datetime={post.published_at}>{isoDate(post.published_at)}</time></td></tr>
-          <tr><th scope="row">Last edit</th><td class="mono">{isoDate(post.updated_at)}</td></tr>
-          <tr><th scope="row">Length</th><td class="mono">{num(entry.words)} words, {entry.figures} figures, {post.reading_time} min</td></tr>
-        </tbody>
-      </table>
-    </header>
-  )}
-
-  {feature && (
-    <figure class="feature">
-      <Picture image={feature} sizes="(min-width: 900px) 824px, 92vw" alt={post.feature_image_alt || post.title} loading="eager" fetchpriority="high" />
-      {post.feature_image_caption && <figcaption set:html={post.feature_image_caption} />}
-    </figure>
+    <dl class="cells">
+      <div><dt>Author</dt><dd>{post.primary_author && <a href={`/author/${post.primary_author.slug}/`}>{post.primary_author.name}</a>}</dd></div>
+      <div><dt>Published</dt><dd><time datetime={post.published_at}>{isoDate(post.published_at)}</time></dd></div>
+      <div><dt>Last edit</dt><dd>{isoDate(post.updated_at)}</dd></div>
+      <div><dt>Words</dt><dd>{num(entry.words)}</dd></div>
+      <div><dt>Figures</dt><dd>{entry.figures}</dd></div>
+      <div><dt>Minutes</dt><dd>{post.reading_time}</dd></div>
+    </dl>
   )}
 
   <div class:list={['body', { 'body--toc': toc.length > 0 }]}>
     {toc.length > 0 && (
       <details class="toc">
         <summary>Contents</summary>
-        <ol class="ledger">{toc.map((h) => <li class={`d${h.depth}`}><a href={`#${h.id}`}>{h.text}</a></li>)}</ol>
+        <ol>{toc.map((h) => <li class={`d${h.depth}`}><a href={`#${h.id}`}>{h.text}</a></li>)}</ol>
       </details>
     )}
-    <div class="content" set:html={html} />
+    <div class="body__main">
+      {feature && (
+        <figure class="feature">
+          <Picture image={feature} sizes="(min-width: 1000px) 760px, 92vw" alt={post.feature_image_alt || post.title} loading="eager" fetchpriority="high" />
+          {post.feature_image_caption && <figcaption set:html={post.feature_image_caption} />}
+        </figure>
+      )}
+      <div class="content" set:html={html} />
+    </div>
   </div>
 </article>
 
 {others.length > 0 && (
   <section>
-    <h2 class="rule">More projects</h2>
-    <table class="ledger facts facts--links">
-      <tbody>{others.map(({ label, e }) => <tr><th scope="row">{label}</th><td class="mono">{e.no}</td><td><a href={e.href}>{e.post.title}</a></td></tr>)}</tbody>
+    <Dim>More projects</Dim>
+    <table class="jobs more">
+      <tbody>{others.map(({ label, e }) => <tr><td>{label}</td><td><b class="balloon">{e.no}</b></td><th scope="row"><a href={e.href}>{e.post.title}</a></th></tr>)}</tbody>
     </table>
   </section>
 )}

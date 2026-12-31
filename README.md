@@ -83,11 +83,12 @@ Set `DISABLE_JXL=1` to skip JPEG XL for a quicker local production build.
 
 ## Theme
 
-No client-side JavaScript of its own and no animation; everything is `src/styles/global.css` plus the components.
+The site is laid out like an engineering drawing. No client-side JavaScript of its own and no animation;
+everything is `src/styles/global.css` plus the components.
 
-- The color bar in the header is data: one block per project (oldest first), striped by its topics.
-- Topic colors are `TOPIC_COLORS` in `src/site.config.ts`.
-- Word counts, figure counts, the index and the timeline are computed from Ghost in `src/lib/facts.ts`.
+- Each topic has a hatching pattern: `TOPIC_HATCH` in `src/site.config.ts`, drawn by the `.h-*` classes.
+- Section headings are dimension lines (`Dim.astro`); the footer is the title block (`Footer.astro`).
+- Project numbers, word counts, figure counts, the parts list and the timeline are computed from Ghost in `src/lib/facts.ts`.
 - The home page introduction comes from the Ghost page with slug `home` (first h2 = name, first h3 = job title).
 
 ## Comments

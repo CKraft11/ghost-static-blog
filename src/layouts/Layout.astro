@@ -15,10 +15,13 @@ interface Props {
   type?: 'website' | 'article';
   publishedAt?: string;
   bodyClass?: string;
+  /** Extra cells for the title block in the footer. */
+  date?: string;
+  sheet?: string;
 }
 
 const settings = await getSettings();
-const { title, description, image, type = 'website', publishedAt, bodyClass } = Astro.props;
+const { title, description, image, type = 'website', publishedAt, bodyClass, date, sheet } = Astro.props;
 
 const pageTitle = title ? `${title} | ${settings.title}` : settings.meta_title || settings.title;
 const desc = description || settings.meta_description || settings.description;
@@ -76,9 +79,13 @@ const accent = settings.accent_color || '#72c7ff';
   <body class={bodyClass}>
     <a class="skip" href="#main">Skip to content</a>
     <div class="sheet">
-      <Header />
-      <main id="main"><slot /></main>
-      <Footer />
+      <div class="zones" aria-hidden="true">{Array.from({ length: 8 }, (_, i) => <span>{8 - i}</span>)}</div>
+      <div class="frame">
+        <Header />
+        <main id="main"><slot /></main>
+        <Footer title={title || settings.title} date={date} sheet={sheet} />
+      </div>
+      <div class="zones" aria-hidden="true">{Array.from({ length: 8 }, (_, i) => <span>{8 - i}</span>)}</div>
     </div>
   </body>
 </html>

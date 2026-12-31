@@ -1,5 +1,4 @@
 ---
-// One row per project: text on the left, image on the right.
 import type { Entry } from '../lib/facts';
 import { isoDate, num } from '../lib/facts';
 import { excerptOf } from '../lib/ghost';
@@ -12,19 +11,24 @@ const rows = await Promise.all(
   Astro.props.entries.map(async (e) => ({ ...e, img: await optimize(e.post.feature_image, { maxWidth: 1400 }) })),
 );
 ---
-{rows.map(({ post, no, href, tags, words, figures, img }, i) => (
-  <article class="pair pair--row">
-    <div>
-      <h2><a href={href}>{post.title}</a></h2>
-      <Tags no={no} tags={tags} />
-      <p>{excerptOf(post)}</p>
-      <p class="dim">{isoDate(post.published_at)}. {num(words)} words, {figures} figures, {post.reading_time} min.</p>
-      <p><a class="button button--green" href={href}>Read<span class="sr"> {post.title}</span> →</a></p>
-    </div>
-    {img && (
-      <a class="shot" href={href} tabindex="-1" aria-hidden="true">
-        <Picture image={img} sizes="(min-width: 700px) 410px, 92vw" alt="" loading={i < 2 ? 'eager' : 'lazy'} />
+<div class="list">
+  {rows.map(({ post, no, href, tags, words, figures, img }, i) => (
+    <article>
+      <a class="list__img" href={href} tabindex="-1" aria-hidden="true">
+        {img && <Picture image={img} sizes="(min-width: 760px) 260px, 92vw" alt="" loading={i < 4 ? 'eager' : 'lazy'} />}
+        <b class="balloon">{no}</b>
       </a>
-    )}
-  </article>
-))}
+      <div>
+        <h2><a href={href}>{post.title}</a></h2>
+        <p>{excerptOf(post)}</p>
+        <Tags tags={tags} />
+      </div>
+      <dl>
+        <div><dt>Published</dt><dd>{isoDate(post.published_at)}</dd></div>
+        <div><dt>Words</dt><dd>{num(words)}</dd></div>
+        <div><dt>Figures</dt><dd>{figures}</dd></div>
+        <div><dt>Minutes</dt><dd>{post.reading_time}</dd></div>
+      </dl>
+    </article>
+  ))}
+</div>
