@@ -99,7 +99,8 @@ main { padding: 0 var(--pad); }
 /* The photo is always square. */
 .hero__photo { padding: 18px 18px 20px var(--pad); }
 .hero__photo img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border: var(--hair); box-shadow: var(--drop); }
-.hero__links { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+.hero__links { display: grid; gap: 10px; margin-top: 14px; }
+.hero__links .button { padding-block: 5px 6px; }
 .hero__intro { padding: 16px 18px 18px; border: var(--hair); border-width: 0 1px; }
 .hero h1 { font-size: 30px; line-height: 32px; letter-spacing: -0.02em; }
 .hero__role { margin: 3px 0 12px; font: 400 13px/20px var(--mono); }
@@ -200,7 +201,10 @@ main { padding: 0 var(--pad); }
 .content th { font-weight: 700; }
 .content code { font-family: var(--mono); font-size: 0.86em; }
 .content code:not(pre code) { padding: 0 4px; background: var(--desk); }
-.content pre { padding: 10px 12px; overflow-x: auto; font: 400 13px/18px var(--mono); background: #f6f7f7; border: var(--hair); box-shadow: var(--drop); }
+.content .code { border: var(--hair); box-shadow: var(--drop); }
+.code__bar { display: flex; justify-content: space-between; padding: 2px 12px; font: 400 12.5px/19px var(--mono); color: var(--ink-2); background: var(--desk); border-bottom: var(--hair); }
+.code__bar b { color: var(--ink); }
+.content pre { margin: 0; padding: 10px 12px; overflow-x: auto; font: 400 13px/18px var(--mono); background: #f6f7f7; }
 .content pre code { font-size: inherit; }
 .content .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
 .content p:empty { display: none; }

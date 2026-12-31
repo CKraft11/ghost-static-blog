@@ -5,7 +5,7 @@
 //   - $$...$$ and $...$ math is rendered with KaTeX, code blocks are highlighted with Shiki
 import { parse, HTMLElement } from 'node-html-parser';
 import katex from 'katex';
-import { codeToHtml, bundledLanguages } from 'shiki';
+import { codeToHtml, bundledLanguages, bundledLanguagesInfo } from 'shiki';
 import { codeTheme } from './code-theme';
 import { optimize } from './images';
 import { cleanOutboundLink, isOptimizable, originalImagePath, parseGhostUrl } from './urls';
@@ -119,6 +119,11 @@ function stripRef(path: string): string {
 
 const LANG_ALIASES: Record<string, string> = { yml: 'yaml', docker: 'dockerfile', sh: 'bash', shell: 'bash' };
 
+/** "python" -> "Python", "yaml" -> "YAML", "bash" -> "Shell" */
+const langName = (lang: string) =>
+  bundledLanguagesInfo.find((l) => l.id === lang || l.aliases?.includes(lang))?.name ?? 'Text';
+
+/** Color each code block and put a bar with its language and length on top. */
 async function highlightCode(root: HTMLElement) {
   await Promise.all(
     root.querySelectorAll('pre > code').map(async (code) => {
@@ -127,7 +132,9 @@ async function highlightCode(root: HTMLElement) {
       const lang = LANG_ALIASES[raw] ?? raw;
       const known = lang in bundledLanguages;
       const html = await codeToHtml(code.textContent, { lang: known ? lang : 'text', theme: codeTheme });
-      code.parentNode.replaceWith(parse(html));
+      const lines = code.textContent.trimEnd().split('\n').length;
+      const bar = `<div class="code__bar"><b>${langName(lang)}</b><span>${lines} line${lines === 1 ? '' : 's'}</span></div>`;
+      code.parentNode.replaceWith(parse(`<div class="code">${bar}${html}</div>`));
     }),
   );
 }
