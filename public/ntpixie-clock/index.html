@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>NTPixie nixie clock</title>
+<style>html,body{background:#050201;height:100%;margin:0;overflow:hidden}#poster,#view,#view canvas{width:100%;height:100%;display:block;position:absolute;inset:0}#poster{object-fit:cover}#view{opacity:0;transition:opacity .5s}.live #view{opacity:1}#view canvas{cursor:grab;outline:none}#view canvas:active{cursor:grabbing}#bar{opacity:0;visibility:hidden;gap:20px;transition:opacity .5s;display:flex;position:absolute;bottom:6px;left:50%;transform:translate(-50%)}.live #bar{opacity:1;visibility:visible}.clean #bar{display:none}button{all:unset;box-sizing:border-box;cursor:pointer;white-space:nowrap;font:500 13px/1 Helvetica Neue,Helvetica,Arial,sans-serif}#bar button{color:#4a4a4a;border-bottom:1.5px solid #0000;padding:11px 2px;transition:color .4s,border-color .2s}#bar button[aria-pressed=true]{border-color:#e8701a}#bar button:hover{color:#000}button:focus-visible{outline-offset:2px;outline:2px solid #e8701a}.dark #bar button{color:#f3e3d3;text-shadow:0 0 6px #000,0 0 2px #000}.dark #bar button:hover{color:#fff}#go{color:#f3e3d3;background:#1a0d05;border:1px solid #e8701a;padding:11px 16px;position:absolute;bottom:14px;left:50%;transform:translate(-50%)}#go[hidden]{display:none}</style>
+  <script type="module" crossorigin src="./assets/index-DCSEA3Rb.js"></script>
+</head>
+<body class="dark">
+<img id="poster" src="./poster-1600.webp" srcset="./poster-800.webp 800w, ./poster-1600.webp 1600w" sizes="100vw" alt="NTPixie nixie tube clock with glowing orange digits in a clear resin case" fetchpriority="high">
+<div id="view"></div>
+<button id="go" hidden>Start the live 3D clock</button>
+<div id="bar">
+  <button id="b24" aria-pressed="false">24-hour</button>
+  <button id="bdark" aria-pressed="true">Lights off</button>
+  <button id="bexp" aria-pressed="false">Exploded view</button>
+</div>
+</body>
+</html>

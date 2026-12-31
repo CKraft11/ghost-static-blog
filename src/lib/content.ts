@@ -187,6 +187,16 @@ export function renderMath(html: string): string {
     .join('');
 }
 
+/** Old KeyShot viewers that have been redone in three.js. The Ghost card can keep the old address. */
+const REMADE: Record<string, { src: string; shape: string; title: string }> = {
+  '/content/renders/nixie_render.html': {
+    // Astro's dev server only opens folders in public/ by their full address.
+    src: import.meta.env.DEV ? '/ntpixie-clock/index.html' : '/ntpixie-clock/',
+    shape: '1600 / 1092',
+    title: 'Live 3D model of the NTPixie nixie tube clock',
+  },
+};
+
 /** Every embed becomes a plain full-width frame: YouTube cards, and iframes pasted into HTML cards with their own sizes. */
 function tagEmbeds(root: HTMLElement) {
   for (const iframe of root.querySelectorAll('iframe')) {
@@ -206,6 +216,13 @@ function tagEmbeds(root: HTMLElement) {
     const outer = wrap.parentNode as HTMLElement | null;
     const target = /max-height/.test(outer?.getAttribute?.('style') ?? '') ? outer! : wrap;
     target.replaceWith(iframe);
+  }
+  for (const iframe of root.querySelectorAll('iframe')) {
+    const remade = REMADE[iframe.getAttribute('src') ?? ''];
+    if (!remade) continue;
+    iframe.setAttribute('src', remade.src);
+    iframe.setAttribute('title', remade.title);
+    iframe.setAttribute('style', `aspect-ratio: ${remade.shape}; background: #050201;`);
   }
 }
 

@@ -65,6 +65,8 @@ src/
 integrations/jxl.mjs      optional JPEG XL encoding after the build (off by default)
 src/lib/gif.ts            GIF -> animated AVIF with ffmpeg
 public/content/renders/   interactive KeyShot 360° renders embedded in posts
+public/ntpixie-clock/     live three.js nixie clock, already built. Source and notes: /helium/files/Projects/Electronics/
+                          Nixie Tube Clock/render/website. It stands in for the old KeyShot one (`REMADE` in content.ts)
 ```
 
 ### Images
