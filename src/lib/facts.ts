@@ -76,7 +76,7 @@ const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', '
 /** Jobs, newest first, with "MAY 2022 — AUG 2022" (the image caption in Ghost) parsed into months. */
 export async function getJobs() {
   const now = new Date();
-  return (await getExperience()).reverse().map((job) => {
+  const jobs = (await getExperience()).reverse().map((job) => {
     const dates = (job.feature_image_caption ?? '').replace(/<[^>]+>/g, '').trim();
     const months = [...dates.toUpperCase().matchAll(/([A-Z]{3})[A-Z]*\s+(\d{4})/g)].map(
       (m) => Number(m[2]) + MONTHS.indexOf(m[1]) / 12,
@@ -86,6 +86,15 @@ export async function getJobs() {
     const end = months[1] !== undefined ? months[1] + 1 / 12 : now.getFullYear() + (now.getMonth() + 1) / 12;
     return { job, company: job.feature_image_alt || job.title, dates, start, end, ongoing: months.length === 1 };
   });
+  // Dates only name the month, so a job left in the month the next one began would overlap it.
+  // Split that month instead: the first ends mid-month, the next starts late in it.
+  for (const next of jobs) {
+    const before = jobs.find((j) => j !== next && !j.ongoing && j.start < next.start && Math.abs(j.end - 1 / 12 - next.start) < 0.01);
+    if (!before) continue;
+    before.end -= 0.5 / 12;
+    next.start += 0.7 / 12;
+  }
+  return jobs;
 }
 
 /** An ISO date as a fractional year, for placing things on the timeline. */
