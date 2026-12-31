@@ -11,7 +11,7 @@ const pct = (y: number) => `${(((y - first) / (last - first)) * 100).toFixed(2)}
 const LATE = first + (last - first) * 0.7; // labels past this point go to the left of their bar
 
 // Projects published close together go on separate lines so their numbers don't collide.
-const MIN_GAP = (last - first) * 0.032;
+const MIN_GAP = (last - first) * 0.034;
 const lanes: (typeof dated)[] = [];
 for (const d of [...dated].reverse()) {
   const lane = lanes.find((l) => d.at - l.at(-1)!.at >= MIN_GAP);
@@ -32,7 +32,7 @@ const years = Array.from({ length: last - first }, (_, i) => first + i);
     ))}
     {lanes.map((lane, i) => (
       <div class:list={['time__row time__posts', { first: i === 0 }]}>
-        {lane.map((d) => <a href={d.href} style={`left:${pct(d.at)}`} title={d.post.title} class="balloon">{d.no}<span class="sr"> {d.post.title}</span></a>)}
+        {lane.map((d) => <a href={d.href} style={`left:${pct(d.at)};--c:${d.color}`} title={d.post.title} class="no">{d.no}<span class="sr"> {d.post.title}</span></a>)}
       </div>
     ))}
   </div>

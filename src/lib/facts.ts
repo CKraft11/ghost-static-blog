@@ -1,7 +1,6 @@
 // Numbers shown around the site. All of them are computed from Ghost content at build time.
-import { execSync } from 'node:child_process';
 import { parse } from 'node-html-parser';
-import { SPARE_HATCH, TOPIC_HATCH } from '../site.config';
+import { SPARE_COLORS, TOPIC_COLORS } from '../site.config';
 import { getExperience, getPosts, getTags, publicTags, type Post, type Tag } from './ghost';
 
 export interface Entry {
@@ -12,25 +11,32 @@ export interface Entry {
   tags: Tag[];
   words: number;
   figures: number;
+  /** Pastel of its most specific topic: the least used one that at least two projects share. */
+  color: string;
 }
 
 export interface Heading { id: string; text: string; depth: 2 | 3 }
 
 const cache = new Map<string, Entry>();
 
-function measure(post: Post, no: string): Entry {
+function measure(post: Post, no: string, uses: Map<string, number>): Entry {
   const root = parse(post.html ?? '');
   const figures = root.querySelectorAll('img').filter((i) => !i.closest('.kg-bookmark-card')).length;
   root.querySelectorAll('script, style, pre, .kg-bookmark-card, .kg-file-card').forEach((n) => n.remove());
   const words = root.structuredText.split(/\s+/).filter(Boolean).length;
-  return { post, no, href: `/${post.slug}/`, tags: publicTags(post), words, figures };
+  const tags = publicTags(post);
+  const count = (t: Tag) => uses.get(t.slug)!;
+  const [topic] = [...tags].sort((a, b) => Number(count(a) < 2) - Number(count(b) < 2) || count(a) - count(b));
+  return { post, no, href: `/${post.slug}/`, tags, words, figures, color: topic ? topicColor(topic.slug) : SPARE_COLORS.at(-1)! };
 }
 
 /** Every post, newest first, numbered in publishing order. */
 export async function getEntries(): Promise<Entry[]> {
   const posts = await getPosts();
+  const uses = new Map<string, number>();
+  posts.flatMap(publicTags).forEach((t) => uses.set(t.slug, (uses.get(t.slug) ?? 0) + 1));
   return posts.map((post, i) => {
-    if (!cache.has(post.id)) cache.set(post.id, measure(post, String(posts.length - i).padStart(2, '0')));
+    if (!cache.has(post.id)) cache.set(post.id, measure(post, String(posts.length - i), uses));
     return cache.get(post.id)!;
   });
 }
@@ -48,10 +54,9 @@ export async function getTopics() {
 }
 
 const spare = new Map<string, string>();
-/** CSS class of a topic's hatching. */
-export function hatch(slug: string): string {
-  if (!TOPIC_HATCH[slug] && !spare.has(slug)) spare.set(slug, SPARE_HATCH[spare.size % SPARE_HATCH.length]);
-  return `hatch h-${TOPIC_HATCH[slug] ?? spare.get(slug)}`;
+export function topicColor(slug: string): string {
+  if (!TOPIC_COLORS[slug] && !spare.has(slug)) spare.set(slug, SPARE_COLORS[spare.size % SPARE_COLORS.length]);
+  return TOPIC_COLORS[slug] ?? spare.get(slug)!;
 }
 
 export const sum = <T>(items: T[], of: (item: T) => number) => items.reduce((n, item) => n + of(item), 0);
@@ -89,15 +94,5 @@ export function yearFraction(iso: string): number {
   return d.getUTCFullYear() + (d.getTime() - start) / (Date.UTC(d.getUTCFullYear() + 1, 0, 1) - start);
 }
 
-export const isoDate = (iso: string | Date) =>
-  new Date(iso).toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
-
-function commit(): string {
-  if (process.env.CF_PAGES_COMMIT_SHA) return process.env.CF_PAGES_COMMIT_SHA.slice(0, 7);
-  try {
-    return execSync('git rev-parse --short HEAD', { encoding: 'utf8' }).trim();
-  } catch {
-    return 'unknown';
-  }
-}
-export const build = { commit: commit(), date: isoDate(new Date()) };
+export const shortDate = (iso: string | Date) =>
+  new Date(iso).toLocaleDateString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric', year: 'numeric' });

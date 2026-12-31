@@ -1,14 +1,14 @@
 ---
 import { parse } from 'node-html-parser';
 import Layout from '../layouts/Layout.astro';
-import Dim from '../components/Dim.astro';
 import IndexTable from '../components/IndexTable.astro';
 import Timeline from '../components/Timeline.astro';
+import Tags from '../components/Tags.astro';
 import Picture from '../components/Picture.astro';
 import { excerptOf, getHomePage, getSettings } from '../lib/ghost';
 import { renderContent } from '../lib/content';
 import { optimize } from '../lib/images';
-import { getEntries, getJobs, getTopics, hatch } from '../lib/facts';
+import { getEntries, getJobs, getTopics, shortDate } from '../lib/facts';
 
 const [home, settings, entries, jobs, topics] = await Promise.all([
   getHomePage(), getSettings(), getEntries(), getJobs(), getTopics(),
@@ -26,53 +26,56 @@ const photo = await optimize(home?.feature_image, { maxWidth: 900 });
 const cards = await Promise.all(
   entries.map(async (e) => ({ ...e, img: await optimize(e.post.feature_image, { maxWidth: 1400 }) })),
 );
+// The first card fills four cells of a four-column grid; the topics box takes what's left of the last row.
+const topicSpan = 4 - ((cards.length + 3) % 4);
 ---
 <Layout description={home?.meta_description}>
   <section class="hero">
-    <div>
+    {photo && <div class="hero__photo"><Picture image={photo} sizes="(min-width: 680px) 290px, 92vw" alt={settings.title} loading="eager" fetchpriority="high" /></div>}
+    <div class="hero__intro">
       <h1>{name || settings.title}</h1>
       {role && <p class="hero__role">{role}</p>}
       <div class="hero__text" set:html={intro.toString()} />
       <p><a class="button" href="/resume/">Resume</a> <a class="button button--open" href="/about/">Contact</a></p>
     </div>
-    {photo && <div class="hero__photo"><Picture image={photo} sizes="(min-width: 760px) 340px, 92vw" alt={settings.title} loading="eager" fetchpriority="high" /></div>}
+    <div class="hero__work">
+    <h2>Work experience</h2>
+    <ul class="jobs">
+      {jobs.map(({ job, company, dates }) => (
+        <li><span><strong>{company}</strong> {job.title}</span><time>{dates.toLowerCase()}</time><p>{excerptOf(job)}</p></li>
+      ))}
+    </ul>
+    </div>
   </section>
 
   <section id="posts">
-    <Dim>{entries.length} projects</Dim>
+    <h2 class="head">Projects</h2>
     <div class="cards">
-      {cards.map(({ post, no, href, img }, i) => (
-        <a href={href}>
-          {img && <Picture image={img} sizes={i === 0 ? '(min-width: 760px) 520px, 92vw' : '(min-width: 760px) 255px, 46vw'} alt="" loading={i < 5 ? 'eager' : 'lazy'} />}
-          <b class="balloon">{no}</b>
-          <span><strong>{post.title}</strong>{i === 0 && <em>{excerptOf(post)}</em>}</span>
+      {cards.map(({ post, href, color, img }, i) => (
+        <a class="card" href={href} style={`--c:${color}`}>
+          {img && <Picture image={img} sizes={i === 0 ? '(min-width: 680px) 570px, 92vw' : '(min-width: 680px) 280px, 46vw'} alt="" loading={i < 5 ? 'eager' : 'lazy'} />}
+          <div>
+            <strong>{post.title}</strong>
+            {i === 0 && <p>{excerptOf(post)}</p>}
+            <span>{shortDate(post.published_at)}, {post.reading_time} min</span>
+          </div>
         </a>
       ))}
-      <div class="key">
-        <h3>Hatching key</h3>
-        <ul>{topics.map(({ tag, count }) => <li><a href={`/tag/${tag.slug}/`}><i class={hatch(tag.slug)}></i>{tag.name}<span>{count}</span></a></li>)}</ul>
+      <div class="topics" style={`--span:${topicSpan}`}>
+        <h3>Topics</h3>
+        <Tags tags={topics.map((t) => t.tag)} />
+        <p><a class="link" href="/posts/">All projects with summaries</a></p>
       </div>
     </div>
   </section>
 
   <section>
-    <Dim>Parts list</Dim>
+    <h2 class="head">Project index</h2>
     <IndexTable />
   </section>
 
   <section>
-    <Dim>Work experience</Dim>
-    <table class="jobs">
-      <tbody>
-        {jobs.map(({ job, company, dates }) => (
-          <tr><th scope="row">{company}</th><td>{job.title}</td><td class="jobs__dates">{dates}</td><td>{excerptOf(job)}</td></tr>
-        ))}
-      </tbody>
-    </table>
-  </section>
-
-  <section>
-    <Dim>Timeline</Dim>
+    <h2 class="head">Timeline</h2>
     <Timeline />
   </section>
 </Layout>

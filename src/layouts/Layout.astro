@@ -1,7 +1,6 @@
 ---
 import '../styles/global.css';
 import sansUrl from '../assets/fonts/OverusedGrotesk-latin.woff2?url';
-import monoUrl from '../assets/fonts/CommitMono-latin.woff2?url';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { getSettings } from '../lib/ghost';
@@ -15,13 +14,12 @@ interface Props {
   type?: 'website' | 'article';
   publishedAt?: string;
   bodyClass?: string;
-  /** Extra cells for the title block in the footer. */
-  date?: string;
-  sheet?: string;
+  /** The page's pastel, from its topic. */
+  tint?: string;
 }
 
 const settings = await getSettings();
-const { title, description, image, type = 'website', publishedAt, bodyClass, date, sheet } = Astro.props;
+const { title, description, image, type = 'website', publishedAt, bodyClass, tint } = Astro.props;
 
 const pageTitle = title ? `${title} | ${settings.title}` : settings.meta_title || settings.title;
 const desc = description || settings.meta_description || settings.description;
@@ -40,7 +38,6 @@ const accent = settings.accent_color || '#72c7ff';
     <meta name="description" content={desc} />
     <link rel="canonical" href={canonical} />
     {icon && <link rel="icon" href={icon.src} type="image/png" />}
-    <link rel="preload" href={monoUrl} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={sansUrl} as="font" type="font/woff2" crossorigin />
     <link rel="alternate" type="application/rss+xml" title={settings.title} href="/rss.xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
@@ -76,16 +73,10 @@ const accent = settings.accent_color || '#72c7ff';
     })}></script>
     <slot name="head" />
   </head>
-  <body class={bodyClass}>
+  <body class={bodyClass} style={tint && `--tint:${tint}`}>
     <a class="skip" href="#main">Skip to content</a>
-    <div class="sheet">
-      <div class="zones" aria-hidden="true">{Array.from({ length: 8 }, (_, i) => <span>{8 - i}</span>)}</div>
-      <div class="frame">
-        <Header />
-        <main id="main"><slot /></main>
-        <Footer title={title || settings.title} date={date} sheet={sheet} />
-      </div>
-      <div class="zones" aria-hidden="true">{Array.from({ length: 8 }, (_, i) => <span>{8 - i}</span>)}</div>
-    </div>
+    <Header />
+    <main id="main"><slot /></main>
+    <Footer />
   </body>
 </html>

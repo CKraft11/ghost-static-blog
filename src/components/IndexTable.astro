@@ -1,39 +1,27 @@
 ---
-// The parts list: every project on one line, with a hatched cell for each of its topics.
-import { getEntries, getTopics, hatch, isoDate, num, sum } from '../lib/facts';
-const [entries, topics] = await Promise.all([getEntries(), getTopics()]);
+// Every project on one line, with totals.
+import { getEntries, num, shortDate, sum } from '../lib/facts';
+import Tags from './Tags.astro';
+const entries = await getEntries();
 ---
-<table class="parts">
+<table class="table">
   <thead>
-    <tr>
-      <th>No.</th><th>Project</th>
-      {topics.map(({ tag }) => <th class="parts__topic wide"><a href={`/tag/${tag.slug}/`}>{tag.name}</a></th>)}
-      <th class="n wide">Published</th><th class="n wide">Words</th><th class="n">Figures</th><th class="n">Minutes</th>
-    </tr>
+    <tr><th><span class="sr">Number</span></th><th>Project</th><th class="wide">Topics</th><th class="n">Published</th><th class="n wide">Words</th><th class="n wide">Figures</th><th class="n wide">Minutes</th></tr>
   </thead>
   <tbody>
     {entries.map((e) => (
       <tr>
-        <td>{e.no}</td>
-        <td class="parts__name"><a href={e.href}>{e.post.title}</a></td>
-        {topics.map(({ tag }) => e.tags.some((t) => t.slug === tag.slug)
-          ? <td class={`parts__topic wide ${hatch(tag.slug)}`}><span class="sr">{tag.name}</span></td>
-          : <td class="parts__topic wide"></td>)}
-        <td class="n wide">{isoDate(e.post.published_at)}</td>
+        <td><span class="no" style={`--c:${e.color}`}>{e.no}</span></td>
+        <td><a href={e.href}>{e.post.title}</a></td>
+        <td class="wide"><Tags tags={e.tags} /></td>
+        <td class="n">{shortDate(e.post.published_at)}</td>
         <td class="n wide">{num(e.words)}</td>
-        <td class="n">{e.figures}</td>
-        <td class="n">{e.post.reading_time}</td>
+        <td class="n wide">{e.figures}</td>
+        <td class="n wide">{e.post.reading_time}</td>
       </tr>
     ))}
   </tbody>
-  <tfoot>
-    <tr>
-      <td>{entries.length}</td><td class="parts__name">Total</td>
-      {topics.map(({ count }) => <td class="parts__topic wide">{count}</td>)}
-      <td class="wide"></td>
-      <td class="n wide">{num(sum(entries, (e) => e.words))}</td>
-      <td class="n">{sum(entries, (e) => e.figures)}</td>
-      <td class="n">{sum(entries, (e) => e.post.reading_time)}</td>
-    </tr>
+  <tfoot class="wide">
+    <tr><td></td><td>Total</td><td></td><td></td><td class="n">{num(sum(entries, (e) => e.words))}</td><td class="n">{sum(entries, (e) => e.figures)}</td><td class="n">{sum(entries, (e) => e.post.reading_time)}</td></tr>
   </tfoot>
 </table>

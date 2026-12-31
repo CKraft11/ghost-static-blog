@@ -1,15 +1,9 @@
 ---
-// The title block, bottom right of every sheet.
-import { build } from '../lib/facts';
+import { shortDate } from '../lib/facts';
 import { SITE } from '../site.config';
-interface Props { title: string; date?: string; sheet?: string }
-const { title, date = build.date, sheet } = Astro.props;
 ---
-<footer class="block">
-  <div class="block__title"><small>Title</small>{title}</div>
-  <div><small>Drawn by</small>{SITE.author}</div>
-  <div><small>Date</small>{date}</div>
-  <div><small>Revision</small>{build.commit}</div>
-  {sheet && <div><small>Project</small>{sheet}</div>}
-  <div><small>Feed</small><a href="/rss.xml">RSS</a></div>
+<footer class="foot">
+  {SITE.social.map((s) => <a href={s.href}>{s.label}</a>)}
+  <a href="/rss.xml">RSS</a>
+  <span>Updated {shortDate(new Date())}</span>
 </footer>

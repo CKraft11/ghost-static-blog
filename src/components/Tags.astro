@@ -1,6 +1,6 @@
 ---
 import type { Tag } from '../lib/ghost';
-import { hatch } from '../lib/facts';
+import { topicColor } from '../lib/facts';
 interface Props { tags: Tag[] }
 ---
-<p class="tags">{Astro.props.tags.map((t) => <a href={`/tag/${t.slug}/`}><i class={hatch(t.slug)}></i>{t.name}</a>)}</p>
+<p class="tags">{Astro.props.tags.map((t) => <a href={`/tag/${t.slug}/`} style={`--c:${topicColor(t.slug)}`}>{t.name}</a>)}</p>
