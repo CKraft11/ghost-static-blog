@@ -83,7 +83,8 @@ Set `DISABLE_JXL=1` to skip JPEG XL for a quicker local production build.
 
 ## Theme
 
-Ruled, dense and fast, like a data sheet. No client-side JavaScript of its own and no animation.
+Ruled, dense and fast, like a data sheet. No animation, and the only script of its own is a small one
+that preloads hovered links in Safari and Firefox (other browsers do it natively).
 Everything is `src/styles/global.css` plus the components.
 
 - Each topic has a pastel: `TOPIC_COLORS` in `src/site.config.ts`. It is used only for tags and project
@@ -95,6 +96,7 @@ Everything is `src/styles/global.css` plus the components.
 
 - Heading 2 for main sections, Heading 3 for parts of a section. The post title is the only Heading 1.
 - Don't add dividers around headings: the theme draws the line under every Heading 2.
+- Code blocks: set the language in Ghost to get highlighting. Colors are in `src/lib/code-theme.ts`.
 - Math: `$x$` inside a sentence, `$$x$$` on its own line.
 
 ## Comments

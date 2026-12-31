@@ -6,6 +6,7 @@
 import { parse, HTMLElement } from 'node-html-parser';
 import katex from 'katex';
 import { codeToHtml, bundledLanguages } from 'shiki';
+import { codeTheme } from './code-theme';
 import { optimize } from './images';
 import { cleanOutboundLink, isOptimizable, originalImagePath, parseGhostUrl } from './urls';
 import { DISCUSSIONS } from '../site.config';
@@ -125,7 +126,7 @@ async function highlightCode(root: HTMLElement) {
       const raw = (cls.match(/language-([\w-]+)/)?.[1] ?? 'text').toLowerCase();
       const lang = LANG_ALIASES[raw] ?? raw;
       const known = lang in bundledLanguages;
-      const html = await codeToHtml(code.textContent, { lang: known ? lang : 'text', theme: 'one-light' });
+      const html = await codeToHtml(code.textContent, { lang: known ? lang : 'text', theme: codeTheme });
       code.parentNode.replaceWith(parse(html));
     }),
   );
@@ -211,7 +212,8 @@ function pinComments(root: HTMLElement, slug?: string) {
 
 export async function renderContent(html: string | null, slug?: string): Promise<string> {
   if (!html) return '';
-  const root = parse(html, { comment: true });
+  // By default the parser treats <pre> as plain text, which would hide the code from the highlighter; leave it off this list.
+  const root = parse(html, { comment: true, blockTextElements: { script: true, noscript: true, style: true } });
   rewriteLinks(root);
   await processImages(root);
   await highlightCode(root);

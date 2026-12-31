@@ -71,6 +71,20 @@ const accent = settings.accent_color || '#72c7ff';
     <script is:inline type="speculationrules" set:html={JSON.stringify({
       prefetch: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: '/content/*' } }, { not: { href_matches: '/_astro/*' } }] }, eagerness: 'moderate' }],
     })}></script>
+    {/* Safari and Firefox don't know speculation rules: fetch the hovered page into the browser cache instead. */}
+    <script is:inline>
+      if (!HTMLScriptElement.supports?.('speculationrules')) {
+        const seen = new Set([location.pathname]);
+        const warm = (e) => {
+          const a = e.target.closest?.('a[href]');
+          if (!a || a.origin !== location.origin || !a.pathname.endsWith('/') || seen.has(a.pathname)) return;
+          seen.add(a.pathname);
+          fetch(a.pathname, { priority: 'low' }).catch(() => {});
+        };
+        addEventListener('mouseover', warm, { passive: true });
+        addEventListener('touchstart', warm, { passive: true });
+      }
+    </script>
     <slot name="head" />
   </head>
   <body class={bodyClass}>

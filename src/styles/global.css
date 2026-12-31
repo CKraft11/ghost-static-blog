@@ -202,7 +202,8 @@ main { padding: 0 var(--pad); }
 .content th { font-weight: 700; }
 .content code { font-family: var(--mono); font-size: 0.86em; }
 .content code:not(pre code) { padding: 0 4px; background: var(--desk); }
-.content pre { padding: 10px 12px; overflow-x: auto; font: 400 13px/18px var(--mono); background: #fff !important; border: var(--hair); }
+.content pre { padding: 10px 12px; overflow-x: auto; font: 400 13px/18px var(--mono); background: #1a1c20; }
+.content pre::selection, .content pre ::selection { color: var(--ink); }
 .content pre code { font-size: inherit; }
 .content .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
 .content p:empty { display: none; }
