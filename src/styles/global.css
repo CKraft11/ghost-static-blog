@@ -183,6 +183,7 @@ main { padding: 0 var(--pad); }
 .toc ol { margin: 0; padding: 0; list-style: none; }
 .toc a { display: block; padding: 2px 0; line-height: 18px; border-bottom: var(--hair); }
 .toc .d3 a { padding-left: 14px; color: var(--ink-2); }
+.toc__comments { margin-top: 10px; border-top: var(--hair); }
 .toc a:hover { color: var(--ink); background: var(--tint); text-decoration: none; }
 .content { font-size: 16px; line-height: 24px; }
 .content > :first-child { margin-top: 0; }

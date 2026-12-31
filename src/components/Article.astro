@@ -48,7 +48,8 @@ const others = [
     {toc.length > 0 && (
       <details class="toc">
         <summary>Contents</summary>
-        <ol>{toc.map((h) => <li class={`d${h.depth}`}><a href={`#${h.id}`}>{h.text}</a></li>)}</ol>
+        <ol>{toc.map((h) => <li class={`d${h.depth}`}><a href={`#${h.id}`}>{h.text}</a></li>)}
+          {html.includes('id="comments"') && <li class="toc__comments"><a href="#comments">Comments</a></li>}</ol>
       </details>
     )}
     <div class="body__main">
@@ -64,6 +65,21 @@ const others = [
     </div>
   </div>
 </article>
+{/* Comments load after a jump to #comments and make the page longer: line up again, unless the reader has moved on. */}
+{toc.length > 0 && (
+  <script is:inline>
+    {
+      let follow = location.hash === '#comments';
+      addEventListener('hashchange', () => { follow = location.hash === '#comments'; });
+      for (const type of ['wheel', 'touchmove', 'keydown', 'mousedown']) addEventListener(type, () => { follow = false; }, { passive: true });
+      addEventListener('click', (e) => { if (e.target.closest?.('a[href="#comments"]')) follow = true; });
+      addEventListener('message', (e) => {
+        if (!follow || e.origin !== 'https://giscus.app' || !e.data?.giscus?.resizeHeight) return;
+        requestAnimationFrame(() => document.getElementById('comments')?.scrollIntoView());
+      });
+    }
+  </script>
+)}
 <Zoom />
 
 {others.length > 0 && (

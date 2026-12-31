@@ -83,9 +83,9 @@ Set `DISABLE_JXL=1` to skip JPEG XL for a quicker local production build.
 
 ## Theme
 
-Ruled, dense and fast, like a data sheet. No animation, and only two small scripts of its own:
+Ruled, dense and fast, like a data sheet. No animation, and only three small scripts of its own:
 one preloads hovered links in Safari and Firefox (other browsers do it natively), one enlarges a clicked photo
-(`src/components/Zoom.astro`).
+(`src/components/Zoom.astro`), one keeps the Comments link in the sidebar on target while the comments load.
 Everything is `src/styles/global.css` plus the components.
 
 - Each topic has a pastel: `TOPIC_COLORS` in `src/site.config.ts`. It is used only for tags and project

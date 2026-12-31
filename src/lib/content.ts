@@ -242,6 +242,7 @@ function pinComments(root: HTMLElement, slug?: string) {
   const number = slug && DISCUSSIONS[slug];
   for (const script of root.querySelectorAll('script[src*="giscus.app"]')) {
     script.setAttribute('data-theme', `${SITE.url}/giscus.css`);
+    script.insertAdjacentHTML('beforebegin', '<div id="comments"></div>'); // the sidebar links here
     if (!number) continue;
     script.setAttribute('data-mapping', 'number');
     script.setAttribute('data-term', String(number));
