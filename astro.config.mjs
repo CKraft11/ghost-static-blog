@@ -9,6 +9,8 @@ const env = { ...loadEnv(process.env.NODE_ENV ?? 'production', process.cwd(), ''
 const ghostHost = new URL(env.GHOST_URL || 'https://ghost.cadenkraft.com').hostname;
 
 export default defineConfig({
+  // Lets `npm run dev` and `npm run preview` be opened by the server's name, not only its IP address.
+  server: { allowedHosts: ['helium'] },
   site: 'https://cadenkraft.com',
   trailingSlash: 'always',
   integrations: [sitemap(), jxl(), gif(), noRocketLoader()],
