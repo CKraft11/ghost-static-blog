@@ -96,11 +96,11 @@ main { padding: 0 var(--pad); }
 
 /* ---- Home ---------------------------------------------------------------- */
 .hero { display: grid; grid-template-columns: 310px minmax(0, 1fr) minmax(0, 2.2fr); margin: 0 calc(var(--pad) * -1); border-bottom: 1px solid var(--ink); }
-/* The photo is always square. */
-.hero__photo { padding: 18px 18px 20px var(--pad); }
+/* The photo is always square; the two buttons share the height left beside the work list. */
+.hero__photo { display: flex; flex-direction: column; padding: 18px 18px 20px var(--pad); }
 .hero__photo img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border: var(--hair); box-shadow: var(--drop); }
-.hero__links { display: grid; gap: 10px; margin-top: 14px; }
-.hero__links .button { padding-block: 5px 6px; }
+.hero__links { flex: 1; display: grid; grid-auto-rows: 1fr; gap: 12px; margin-top: 14px; }
+.hero__links .button { display: grid; place-items: center; padding-block: 5px 6px; }
 .hero__intro { padding: 16px 18px 18px; border: var(--hair); border-width: 0 1px; }
 .hero h1 { font-size: 30px; line-height: 32px; letter-spacing: -0.02em; }
 .hero__role { margin: 3px 0 12px; font: 400 13px/20px var(--mono); }
