@@ -77,9 +77,6 @@ main { padding: 0 var(--pad); }
 .no { display: inline-block; min-width: 22px; padding: 0 4px; font: 700 12px/17px var(--mono); letter-spacing: 0; text-align: center; background: var(--c); }
 .tags { display: flex; flex-wrap: wrap; gap: 4px; }
 .tags a { padding: 0 5px; font: 400 12px/17px var(--mono); white-space: nowrap; background: var(--c); }
-.button { display: inline-block; padding: 3px 12px 4px; border: 1px solid var(--ink); background: var(--tint); }
-.button--open { background: none; }
-.button:hover { color: #fff; background: var(--ink); text-decoration: none; }
 
 /* Label and value pairs, ruled */
 .facts { border-top: var(--hair); }
@@ -91,15 +88,17 @@ main { padding: 0 var(--pad); }
 .facts--row div:first-child { padding-left: 0; border-left: 0; }
 
 /* ---- Home ---------------------------------------------------------------- */
-.hero { display: grid; grid-template-columns: 250px minmax(0, 1fr) minmax(0, 2fr); margin: 0 calc(var(--pad) * -1); border-bottom: 1px solid var(--ink); }
-.hero__photo { position: relative; }
-.hero__photo img { position: absolute; width: 100%; height: 100%; object-fit: cover; }
-.hero__intro { display: flex; flex-direction: column; padding: 16px 18px 18px; border: var(--hair); border-width: 0 1px; }
+.hero { display: grid; grid-template-columns: 310px minmax(0, 1fr) minmax(0, 2.2fr); margin: 0 calc(var(--pad) * -1); border-bottom: 1px solid var(--ink); }
+/* The photo is always square; the two links share whatever height is left beside the work list. */
+.hero__photo { display: flex; flex-direction: column; }
+.hero__photo img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+.hero__photo a { flex: 1; display: flex; align-items: center; min-height: 38px; padding: 0 var(--pad); border-top: var(--hair); }
+.hero__photo a:hover { color: #fff; background: var(--ink); text-decoration: none; }
+.hero__resume { background: var(--tint); }
+.hero__intro { padding: 16px 18px 18px; border: var(--hair); border-width: 0 1px; }
 .hero h1 { font-size: 30px; line-height: 32px; letter-spacing: -0.02em; }
 .hero__role { margin: 3px 0 12px; font: 400 13px/20px var(--mono); }
-.hero__text { margin-bottom: 16px; }
 .hero__text p:empty { display: none; }
-.hero__intro > :last-child { display: flex; gap: 6px; margin-top: auto; }
 .hero__work { padding: 12px var(--pad) 12px 18px; }
 .hero h2 { margin-bottom: 3px; }
 .jobs { margin: 0; padding: 0; list-style: none; }
@@ -252,8 +251,7 @@ main { padding: 0 var(--pad); }
 
 /* ---- Narrower screens ---------------------------------------------------- */
 @media (max-width: 960px) {
-  .hero { grid-template-columns: 250px minmax(0, 1fr); }
-  .hero__photo { min-height: 250px; }
+  .hero { grid-template-columns: 280px minmax(0, 1fr); }
   .hero__intro { border-right: 0; }
   .hero__work { grid-column: 1 / -1; padding-left: var(--pad); border-top: var(--hair); }
   .wide { display: none; }
@@ -279,10 +277,8 @@ main { padding: 0 var(--pad); }
   .top nav a:last-child { border-right: 0; }
   .hero { grid-template-columns: minmax(0, 1fr); }
   .hero__intro { order: -1; padding: 16px var(--pad); border: 0; border-bottom: var(--hair); }
-  .hero__photo { min-height: 0; }
-  .hero__photo img { position: static; display: block; height: auto; aspect-ratio: 4 / 3; }
+  .hero__photo a { min-height: 44px; }
   .hero__work { grid-column: auto; }
-  .button { padding: 8px 18px 9px; }
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .card:first-child { grid-row: auto; }
   .card:first-child img { flex: none; height: auto; aspect-ratio: 3 / 2; }

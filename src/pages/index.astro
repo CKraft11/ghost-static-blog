@@ -31,12 +31,15 @@ const topicSpan = 4 - ((cards.length + 3) % 4);
 ---
 <Layout description={home?.meta_description}>
   <section class="hero">
-    {photo && <div class="hero__photo"><Picture image={photo} sizes="(min-width: 680px) 290px, 92vw" alt={settings.title} loading="eager" fetchpriority="high" /></div>}
+    <div class="hero__photo">
+      {photo && <Picture image={photo} sizes="(min-width: 680px) 310px, 100vw" alt={settings.title} loading="eager" fetchpriority="high" />}
+      <a class="hero__resume" href="/resume/">Resume</a>
+      <a href="/about/">Contact</a>
+    </div>
     <div class="hero__intro">
       <h1>{name || settings.title}</h1>
       {role && <p class="hero__role">{role}</p>}
       <div class="hero__text" set:html={intro.toString()} />
-      <p><a class="button" href="/resume/">Resume</a> <a class="button button--open" href="/about/">Contact</a></p>
     </div>
     <div class="hero__work">
     <h2>Work experience</h2>
