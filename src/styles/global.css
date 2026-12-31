@@ -224,7 +224,8 @@ main { padding: 0 var(--pad); }
 .content .kg-gallery-image .full { display: block; height: 100%; }
 .content .kg-gallery-image img { display: block; width: 100%; height: 100%; object-fit: cover; border: var(--box); box-shadow: var(--drop); }
 
-.content .kg-embed-card iframe { display: block; width: 100%; height: auto; border: var(--box); box-shadow: var(--drop); }
+.content iframe:not(.giscus-frame) { display: block; width: 100%; border: var(--box); box-shadow: var(--drop); }
+.content .giscus-frame { width: calc(100% + 2px); max-width: none; } /* the extra 2px hold its shadows; theme in src/pages/giscus.css.ts */
 .content video { display: block; width: 100%; height: auto; border: var(--box); box-shadow: var(--drop); }
 
 .content .kg-bookmark-card a.kg-bookmark-container { display: flex; color: inherit; text-decoration: none; border: var(--box); box-shadow: var(--drop); }

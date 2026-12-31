@@ -105,3 +105,4 @@ Everything is `src/styles/global.css` plus the components.
 The giscus embed lives in each Ghost post. `DISCUSSIONS` in `src/site.config.ts` pins a post to a GitHub
 discussion number, so giscus can't lose the thread and start an empty one. After a new post gets its first
 comment, add its number there. giscus refuses to load on localhost, so check comments on the live site.
+Its look comes from `src/pages/giscus.css.ts`; the build points every embed at it, whatever theme the Ghost card says.

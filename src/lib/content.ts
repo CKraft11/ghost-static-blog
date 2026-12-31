@@ -9,7 +9,7 @@ import { codeToHtml, bundledLanguages, bundledLanguagesInfo } from 'shiki';
 import { codeTheme } from './code-theme';
 import { optimize } from './images';
 import { cleanOutboundLink, isOptimizable, originalImagePath, parseGhostUrl } from './urls';
-import { DISCUSSIONS, TOPIC_COLORS } from '../site.config';
+import { DISCUSSIONS, SITE, TOPIC_COLORS } from '../site.config';
 import type { Post, Settings } from './ghost';
 
 const URL_ATTRS = ['href', 'src', 'poster', 'data-src'];
@@ -175,12 +175,24 @@ export function renderMath(html: string): string {
     .join('');
 }
 
-/** Wrap bare embeds (YouTube etc.) so CSS can keep them responsive. */
+/** Every embed becomes a plain full-width frame: YouTube cards, and iframes pasted into HTML cards with their own sizes. */
 function tagEmbeds(root: HTMLElement) {
-  for (const iframe of root.querySelectorAll('.kg-embed-card iframe')) {
+  for (const iframe of root.querySelectorAll('iframe')) {
+    // "Responsive" wrapper: a zero-height box whose padding sets the shape.
+    const wrap = iframe.parentNode as HTMLElement | null;
+    const padding = wrap?.getAttribute?.('style')?.match(/padding-bottom:\s*([\d.]+)%/)?.[1];
     const w = Number(iframe.getAttribute('width'));
     const h = Number(iframe.getAttribute('height'));
-    if (w && h) iframe.setAttribute('style', `aspect-ratio: ${w} / ${h};`);
+    iframe.removeAttribute('style');
+    iframe.removeAttribute('width');
+    if (padding) iframe.setAttribute('style', `aspect-ratio: 100 / ${padding};`);
+    else if (w && h) iframe.setAttribute('style', `aspect-ratio: ${w} / ${h};`);
+    else continue; // fixed height, such as height="500"
+    iframe.removeAttribute('height');
+    if (!padding || !wrap) continue;
+    const outer = wrap.parentNode as HTMLElement | null;
+    const target = /max-height/.test(outer?.getAttribute?.('style') ?? '') ? outer! : wrap;
+    target.replaceWith(iframe);
   }
 }
 
@@ -216,11 +228,12 @@ function labelCallouts(root: HTMLElement) {
   }
 }
 
-/** Pin comments to a known GitHub discussion instead of letting giscus search by page path. */
+/** Use the site's comment theme, and pin comments to a known GitHub discussion instead of letting giscus search by page path. */
 function pinComments(root: HTMLElement, slug?: string) {
   const number = slug && DISCUSSIONS[slug];
-  if (!number) return;
   for (const script of root.querySelectorAll('script[src*="giscus.app"]')) {
+    script.setAttribute('data-theme', `${SITE.url}/giscus.css`);
+    if (!number) continue;
     script.setAttribute('data-mapping', 'number');
     script.setAttribute('data-term', String(number));
   }
