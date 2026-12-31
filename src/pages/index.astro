@@ -42,20 +42,20 @@ const topicSpan = 4 - ((cards.length + 3) % 4);
     <h2>Work experience</h2>
     <ul class="jobs">
       {jobs.map(({ job, company, dates }) => (
-        <li><span><strong>{company}</strong> {job.title}</span><time>{dates.toLowerCase()}</time><p>{excerptOf(job)}</p></li>
+        <li><span><strong>{company}</strong>, {job.title}</span><time>{dates.toLowerCase()}</time><p>{excerptOf(job)}</p></li>
       ))}
     </ul>
     </div>
   </section>
 
   <section id="posts">
-    <h2 class="head">Projects</h2>
+    <h2 class="head">Projects <span>{entries.length} total</span></h2>
     <div class="cards">
-      {cards.map(({ post, href, color, img }, i) => (
+      {cards.map(({ post, no, href, color, img }, i) => (
         <a class="card" href={href} style={`--c:${color}`}>
           {img && <Picture image={img} sizes={i === 0 ? '(min-width: 680px) 570px, 92vw' : '(min-width: 680px) 280px, 46vw'} alt="" loading={i < 5 ? 'eager' : 'lazy'} />}
           <div>
-            <strong>{post.title}</strong>
+            <strong><i class="no">{no}</i> {post.title}</strong>
             {i === 0 && <p>{excerptOf(post)}</p>}
             <span>{shortDate(post.published_at)}, {post.reading_time} min</span>
           </div>
@@ -70,7 +70,7 @@ const topicSpan = 4 - ((cards.length + 3) % 4);
   </section>
 
   <section>
-    <h2 class="head">Project index</h2>
+    <h2 class="head">Index</h2>
     <IndexTable />
   </section>
 

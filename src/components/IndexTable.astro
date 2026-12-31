@@ -11,7 +11,7 @@ const entries = await getEntries();
   <tbody>
     {entries.map((e) => (
       <tr>
-        <td><span class="no" style={`--c:${e.color}`}>{e.no}</span></td>
+        <td class="table__no" style={`--c:${e.color}`}>{e.no}</td>
         <td><a href={e.href}>{e.post.title}</a></td>
         <td class="wide"><Tags tags={e.tags} /></td>
         <td class="n">{shortDate(e.post.published_at)}</td>

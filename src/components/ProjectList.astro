@@ -12,17 +12,22 @@ const rows = await Promise.all(
 );
 ---
 <div class="list">
-  {rows.map(({ post, href, tags, words, figures, color, img }, i) => (
-    <article style={`--c:${color}`}>
+  {rows.map(({ post, no, href, tags, words, figures, color, img }, i) => (
+    <article>
       <a class="list__img" href={href} tabindex="-1" aria-hidden="true">
-        {img && <Picture image={img} sizes="(min-width: 680px) 250px, 92vw" alt="" loading={i < 4 ? 'eager' : 'lazy'} />}
+        {img && <Picture image={img} sizes="(min-width: 680px) 230px, 92vw" alt="" loading={i < 4 ? 'eager' : 'lazy'} />}
       </a>
       <div>
-        <h2><a href={href}>{post.title}</a></h2>
+        <h2><span class="no" style={`--c:${color}`}>{no}</span> <a href={href}>{post.title}</a></h2>
         <p>{excerptOf(post)}</p>
         <Tags tags={tags} />
-        <p class="meta">{shortDate(post.published_at)}, {num(words)} words, {figures} figures, {post.reading_time} min read</p>
       </div>
+      <dl class="facts">
+        <div><dt>Published</dt><dd>{shortDate(post.published_at)}</dd></div>
+        <div><dt>Words</dt><dd>{num(words)}</dd></div>
+        <div><dt>Figures</dt><dd>{figures}</dd></div>
+        <div><dt>Read</dt><dd>{post.reading_time} min</dd></div>
+      </dl>
     </article>
   ))}
 </div>

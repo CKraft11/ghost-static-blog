@@ -2,7 +2,7 @@
 import type { GetStaticPaths } from 'astro';
 import Layout from '../../layouts/Layout.astro';
 import ProjectList from '../../components/ProjectList.astro';
-import { getEntries, topicColor, type Entry } from '../../lib/facts';
+import { getEntries, type Entry } from '../../lib/facts';
 import { getTags, type Tag } from '../../lib/ghost';
 
 export const getStaticPaths = (async () => {
@@ -15,8 +15,8 @@ export const getStaticPaths = (async () => {
 
 const { tag, entries } = Astro.props as { tag: Tag; entries: Entry[] };
 ---
-<Layout title={tag.name} description={tag.description} tint={topicColor(tag.slug)}>
-  <h1 class="title title--tint">{tag.name}</h1>
+<Layout title={tag.name} description={tag.description}>
+  <h1 class="title">{tag.name}</h1>
   <p class="lead">{tag.description && `${tag.description} `}{entries.length} project{entries.length === 1 ? '' : 's'}. <a class="link" href="/posts/">Show all projects</a></p>
   <ProjectList entries={entries} />
 </Layout>

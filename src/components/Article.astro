@@ -29,10 +29,10 @@ const others = [
 <article>
   {entry ? (
     <header class="lede">
-      <h1 class="title">{post.title}</h1>
+      <h1 class="title"><span class="no" style={`--c:${entry.color}`}>{entry.no}</span> {post.title}</h1>
       {post.custom_excerpt && <p class="lede__text">{post.custom_excerpt}</p>}
       <Tags tags={entry.tags} />
-      <dl>
+      <dl class="facts facts--row">
         <div><dt>Author</dt><dd>{post.primary_author && <a href={`/author/${post.primary_author.slug}/`}>{post.primary_author.name}</a>}</dd></div>
         <div><dt>Published</dt><dd><time datetime={post.published_at}>{shortDate(post.published_at)}</time></dd></div>
         <div><dt>Updated</dt><dd>{shortDate(post.updated_at)}</dd></div>
@@ -64,6 +64,6 @@ const others = [
 {others.length > 0 && (
   <section>
     <h2 class="head">More projects</h2>
-    <ul class="more">{others.map(({ label, e }) => <li><a href={e.href} style={`--c:${e.color}`}><span>{label}</span><strong>{e.post.title}</strong></a></li>)}</ul>
+    <ul class="more">{others.map(({ label, e }) => <li><span class="more__label">{label}</span><span class="no" style={`--c:${e.color}`}>{e.no}</span><a href={e.href}>{e.post.title}</a></li>)}</ul>
   </section>
 )}

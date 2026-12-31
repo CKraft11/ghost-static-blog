@@ -83,11 +83,11 @@ Set `DISABLE_JXL=1` to skip JPEG XL for a quicker local production build.
 
 ## Theme
 
-Dense, plain and fast: no client-side JavaScript of its own and no animation. Everything is
-`src/styles/global.css` plus the components.
+Ruled, dense and fast, like a data sheet. No client-side JavaScript of its own and no animation.
+Everything is `src/styles/global.css` plus the components.
 
-- Each topic has a pastel: `TOPIC_COLORS` in `src/site.config.ts`. A project, its page, its card and its
-  timeline marker take the color of its most specific topic (`color` in `src/lib/facts.ts`).
+- Each topic has a pastel: `TOPIC_COLORS` in `src/site.config.ts`. It is used only for tags and project
+  numbers; a number takes its project's most specific topic (`color` in `src/lib/facts.ts`).
 - Project numbers, word counts, figure counts, the project table and the timeline are computed from Ghost in `src/lib/facts.ts`.
 - The home page introduction comes from the Ghost page with slug `home` (first h2 = name, first h3 = job title).
 
