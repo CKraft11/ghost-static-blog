@@ -170,7 +170,7 @@ main { padding: 0 var(--pad); }
 .lede__text { max-width: 74ch; margin: 5px 0 10px; font-size: 16px; line-height: 23px; }
 .lede .facts { margin-top: 14px; }
 .body { max-width: 760px; margin-top: 20px; }
-.body--page:has(.feature) { max-width: none; }
+.body--page { max-width: none; }
 .body--toc { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 32px; max-width: none; }
 .body__main { min-width: 0; }
 .feature { margin-bottom: 18px; }
@@ -245,8 +245,18 @@ main { padding: 0 var(--pad); }
 .callout__label { flex: none; width: 84px; padding: 10px 0; font: 700 13px/24px var(--mono); text-align: center; background: var(--c); border-right: var(--hair); }
 .kg-callout-text { padding: 10px 14px; }
 
+/* A page that opens with a photo (About): text beside it, everything after the next divider at full width. */
+@media (min-width: 681px) {
+  .body--page .content > .kg-image-card:first-child { float: left; margin: 4px 24px 20px 0; }
+  .body--page .content > .kg-image-card:first-child + hr { display: none; }
+  .body--page .content > .kg-image-card:first-child + hr + * { margin-top: 0; }
+  .body--page .content > .kg-image-card:first-child ~ hr { clear: both; }
+  .content form { grid-template-columns: 1fr 1fr; }
+  .content form > :not(label:has(input)) { grid-column: 1 / -1; }
+}
+
 /* Contact form (About page HTML card) */
-.content form { display: grid; gap: 6px; }
+.content form { display: grid; gap: 10px; }
 .content form br { display: none; }
 .content input, .content textarea { width: 100%; padding: 8px 10px; font: 400 14.5px/20px var(--sans); color: inherit; background: #fff; border: 1px solid var(--ink); }
 .content textarea { min-height: 110px; resize: vertical; }
